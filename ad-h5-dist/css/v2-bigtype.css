@@ -1,0 +1,384 @@
+/* ============================================================
+   v2 · 极简版 v2.3 - 删除所有装饰小标题、副标、章节贴纸
+   只保留：主标题 / 核心交互 / CTA
+   ============================================================ */
+
+/* ---------- 全局：HUD 极简 ---------- */
+.hud{padding:10px 14px 8px}
+.hud-logo{display:none}                         /* 隐藏 30 周年档案 logo */
+.hud-fragments{padding:6px 10px;gap:8px;margin:0 auto}    /* 居中显示 */
+.frag-dot{width:14px;height:14px}
+
+/* ---------- 章节头：只留大标题 ---------- */
+.page-header{top:50px}
+.page-header .ph-no{display:none}               /* 「— 第二幕 · 1996 —」隐藏 */
+.page-header .ph-ttl{font-size:48px;margin:0 0 4px;letter-spacing:3px}
+.page-header .ph-sub{display:none}
+
+/* ---------- 0. 封面 cover ---------- */
+.cover-inner{bottom:30%;padding:24px 24px 0}
+.cover-brand{display:none}                      /* 「娃哈哈·AD钙奶 30 周年」隐藏 */
+.cover-title .t-sub{display:none}               /* 「悬疑档案·Vol.01」隐藏 */
+.cover-title .t-main{font-size:82px;letter-spacing:4px;line-height:1.1}
+.cover-title .t-en{display:none}
+.cover-meta{display:none}
+
+.cover-cta{
+  bottom:14%;padding:20px 64px;min-width:240px;
+  font-size:26px;letter-spacing:5px;
+}
+.cta-arrow{font-size:28px}
+.audio-hint{bottom:25%;font-size:14px;padding:9px 18px}
+.cover-hint{display:none}
+
+/* ---------- 1. act1 章节贴纸全部隐藏 ---------- */
+.act-chapter{display:none}                      /* 左上角第一幕/密室疑云/2026·5月 三件套 */
+
+.act-narration{padding:18px 20px}
+.act-narration p{font-size:18px;line-height:1.9;margin-bottom:6px}
+.act-narration p em{font-size:19px}
+
+.note-paper .note-ttl{display:none}             /* 「— 烧焦的便签 —」副标 */
+.note-paper .note-body{font-size:19px;line-height:2;letter-spacing:.5px}
+
+.gate-portal .portal-head{display:none}
+.gate-portal .gate{min-height:130px}
+.gate-info .gate-year{font-size:36px;letter-spacing:1px}
+.gate-info .gate-name{font-size:17px;margin-top:2px}
+.gate-info .gate-tag{display:none}
+.portal-tip{font-size:15px}
+.portal-tip b{font-size:22px}
+
+/* ---------- 通用 puzzle-card：核心标签 + 大字提示 ---------- */
+.pc-label{display:none}                         /* 隐藏 「🔐 4位密码锁 / 📝 谁是周三值日生 / 🛹 三岔路口的真相 / 🔥 一张烧焦的纸」等 */
+.pc-hint{font-size:17px;line-height:1.85}
+.pc-hint b,.pc-hint em{font-size:17px}
+.pc-hint.tall{font-size:20px;line-height:2;text-align:center}
+.pc-small{display:none}
+
+/* ---------- 2. act2 周期表 + 密码锁 ---------- */
+.periodic-board{margin:14px 0}
+.periodic-board .pb-cell{font-size:22px;padding:8px}
+.periodic-board .pb-cell span{font-size:13px;margin-top:3px}
+/* 品牌线索条：把 A/D/Ca 直接关联到 AD 钙奶 */
+.pc-brand-clue{
+  margin:8px 0 12px;padding:10px 14px;
+  background:linear-gradient(180deg,#fff2d6 0%,#ffe8b8 100%);
+  border:2.5px solid var(--ink);border-radius:14px;
+  box-shadow:2px 2px 0 var(--ink);
+  text-align:center;
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:13px;color:var(--ink);
+  letter-spacing:.5px;line-height:1.65;font-weight:500;
+}
+.pc-brand-clue b{
+  display:inline-block;background:var(--cherry);color:var(--cream);
+  padding:1px 8px;border-radius:6px;border:2px solid var(--ink);
+  font-family:"Luckiest Guy",cursive;font-size:14px;letter-spacing:1px;
+  margin:0 2px;vertical-align:middle;
+}
+.pc-brand-clue em{
+  display:inline-block;
+  background:var(--sky);color:var(--ink);
+  padding:0 6px;margin:0 2px;border-radius:4px;border:1.5px solid var(--ink);
+  font-family:"ZCOOL KuaiLe",sans-serif;font-weight:900;font-size:13px;
+  font-style:normal;
+}
+/* Ca 序号线索条 */
+.pc-clue{
+  margin:10px 0 6px;padding:8px 14px;
+  background:var(--butter);border:2.5px solid var(--ink);border-radius:20px;
+  box-shadow:2px 2px 0 var(--ink);
+  text-align:center;
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:14px;color:var(--ink);
+  font-weight:700;letter-spacing:.5px;
+  transform:rotate(-1deg);
+}
+.pc-clue em{
+  display:inline-block;background:var(--cherry);color:var(--cream);
+  padding:0 8px;border-radius:6px;margin:0 2px;
+  border:2px solid var(--ink);
+  font-family:"Luckiest Guy",cursive;font-size:15px;letter-spacing:1px;
+}
+.lock-row{gap:10px;margin:14px 0 8px;align-items:flex-end}
+.lock-wheel{padding:5px 7px;gap:8px}                /* ▲/数字/▼ 之间增加间距 */
+.lw-num{font-size:46px;line-height:1.1;font-weight:900}
+/* ▲ ▼ 图标完全居中在黄色按钮 */
+.lw-up,.lw-down{
+  font-size:15px;padding:0 !important;
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+.lw-up{margin-bottom:2px}                             /* ▲ 再往上浮一点 */
+.lw-down{margin-top:2px}                              /* ▼ 再往下沉一点 */
+.lock-hint{font-size:14px;line-height:1.55;padding:7px 12px;margin-top:6px}
+
+/* ---------- 3. act3 点名册推理 ---------- */
+.clue-tip{display:none}                         /* 「📌 点击下方场景物件收集线索」隐藏 */
+.clue-item{padding:12px 14px;gap:10px}
+.clue-no{font-size:20px;width:26px}
+.clue-txt{font-size:16px;line-height:1.5}
+.clue-item.locked{display:none}
+.explore-row{gap:9px;margin:12px 0}
+.explore-btn{font-size:15px;padding:11px 14px;font-weight:700}
+#nameChoices{gap:10px;margin-top:12px}
+#nameChoices .nc-item{padding:14px 14px}
+#nameChoices .nc-item b{font-size:22px;letter-spacing:1px}
+#nameChoices .nc-item span{display:none}
+
+/* ---------- 4. act4 路线 + 烧焦纸 ---------- */
+.road-card{padding:14px 12px}
+.road-card .road-name{font-size:21px}
+.road-card .road-tip{display:none}
+.rc-clue{font-size:14px;padding:10px 12px;font-weight:600}
+.feel-choices{gap:10px;margin:14px 0}
+.feel-choices .fc-item{font-size:22px;padding:18px 10px;letter-spacing:3px;font-weight:700}
+.heart-meter{margin-top:14px}
+.heart-meter .hm-label{display:none}            /* 「心跳」标签隐藏，进度条颜色已表达 */
+
+/* ---------- 5. act5 黑客终端 ---------- */
+.scene[data-scene="act5"] .puzzle-card.terminal{
+  top:130px !important;bottom:14px !important;padding:14px 16px;
+}
+.term-head{display:none}                        /* 隐藏红黄绿小圆点 + 文件名顶栏 */
+.terminal .term-head{display:none}
+.term-body{font-size:16px;line-height:1.85}
+.t-line:first-child{display:none}               /* 隐藏「$ decrypt --key=wahaha30」命令行 */
+.t-line.comment{font-size:14px}
+.fs-slot{min-width:68px;height:68px;border-width:3px}
+.fs-slot .fs-k{font-size:30px}
+.fs-slot.filled b{font-size:24px}
+.fs-slot.filled small{font-size:14px}
+.fs-op{font-size:24px}
+.fb-block{min-width:64px;padding:11px 14px;font-size:22px}
+.fb-block small{font-size:14px}
+.scan-row{margin:12px 0 8px}
+.scan-row .input-inline{font-size:16px;padding:9px 14px;width:118px}
+.scan-btn{font-size:16px;padding:10px 24px;font-weight:700}
+/* milk 线索卡片（终端风） */
+.milk-clue{
+  margin:8px 0 10px;padding:9px 12px;
+  background:rgba(57,255,136,.1);
+  border:1.5px dashed #39ff88;border-radius:10px;
+  color:#39ff88;font-family:"ZCOOL KuaiLe",sans-serif;
+  font-size:13px;letter-spacing:.5px;text-align:center;
+  text-shadow:0 0 4px rgba(57,255,136,.6);
+  font-weight:700;
+}
+.milk-clue em{
+  display:inline-block;background:#39ff88;color:#020604;
+  padding:0 6px;border-radius:4px;margin:0 2px;
+  font-style:normal;font-weight:900;letter-spacing:1px;
+  font-family:"Fredoka",monospace;
+  text-shadow:none;
+}
+.milk-clue b{
+  display:inline-block;background:#ffd44d;color:#020604;
+  padding:1px 8px;border-radius:4px;margin:0 2px;
+  font-weight:900;letter-spacing:1.5px;
+  font-family:"Luckiest Guy",cursive;font-size:16px;
+  text-shadow:none;
+  box-shadow:0 0 8px rgba(255,212,77,.6);
+}
+/* 日志区默认折叠 */
+.term-log{
+  font-size:12px;line-height:1.5;
+  min-height:0;max-height:0;padding:0 10px;border-width:0;
+  overflow:hidden;transition:max-height .35s,padding .25s,border-width .25s;
+}
+.term-log.active{max-height:70px;min-height:34px;padding:6px 10px;border-width:1.5px}
+.term-progress{font-size:13px;margin:8px 0 4px}
+.term-progress .tp-bar{height:12px}
+
+/* ---------- 6. act6 灵魂测试 ---------- */
+.soul-quiz{padding:24px 20px}
+.sq-progress{display:none}                      /* 隐藏「1 / 4」进度，靠题干自身节奏感 */
+.sq-q{font-size:26px;line-height:1.45;margin:6px 0 24px;font-weight:700;text-align:center}
+.sq-options{gap:12px}
+.sq-opt{font-size:20px;padding:16px 18px;letter-spacing:1px;font-weight:700}
+
+/* ---------- 终章：拼图场景 puzzle / jigsaw 简化 ---------- */
+.puzzle-header .ph-no{display:none}             /* 「— 最终时刻 —」「— 最终挑战 —」标签隐藏 */
+.puzzle-header .ph-sub{display:none}            /* 副标隐藏 */
+.puzzle-header .ph-ttl{font-size:32px;margin:6px 0 4px}
+/* 拼图统计胶囊：缩小 + 不旋转 */
+.pz-stats{gap:8px}
+.pz-stat{padding:4px 11px;font-size:12px;transform:none !important}
+.pz-stat .pz-k{opacity:.7}
+.pz-stat b{font-size:15px}
+
+/* ---------- 终章相关弹窗 ---------- */
+.cert-sub{display:none}                         /* CERTIFICATE OF TIME-KEEPER 英文副标隐藏 */
+.cert-foot{display:none}                        /* 「娃哈哈 AD 钙奶 · 1996—2026」底部装饰 */
+.cap-sub{display:none}                          /* 「2030 年，我们替你把它送回来」副标 */
+.cert-title{font-size:32px}
+.capsule-card h3{font-size:24px}
+
+/* ---------- 通用按钮：醒目 ---------- */
+.btn-primary,.btn-ghost{
+  font-size:17px;padding:12px 22px;letter-spacing:2px;font-weight:700;
+}
+.btn-primary.big{font-size:20px;padding:14px 28px}
+.pc-actions{gap:10px;margin-top:14px}
+.pc-actions button{flex:1}
+
+.toast{font-size:15px;padding:12px 20px}
+
+/* ============================================================
+   响应式：短屏（<700px）
+   ============================================================ */
+@media (max-height:700px){
+  .page-header{top:46px}
+  .page-header .ph-ttl{font-size:36px;margin:4px 0 4px}
+
+  .cover-title .t-main{font-size:64px}
+  .cover-cta{padding:16px 56px;min-width:220px;font-size:23px;bottom:13%}
+  .audio-hint{bottom:24%;font-size:13px}
+  .cover-inner{bottom:34%}
+
+  .act-narration p{font-size:15px}
+  .note-paper .note-body{font-size:17px}
+
+  .gate-info .gate-year{font-size:30px}
+  .gate-info .gate-name{font-size:14px}
+
+  .lw-num{font-size:36px}
+  .periodic-board .pb-cell{font-size:18px}
+
+  .sq-q{font-size:22px;margin:6px 0 18px}
+  .sq-opt{font-size:17px;padding:13px 16px}
+
+  .scene[data-scene="act5"] .puzzle-card.terminal{top:118px !important}
+  .term-body{font-size:14px;line-height:1.7}
+  .fs-slot{min-width:58px;height:58px}
+  .fs-slot .fs-k{font-size:24px}
+  .fb-block{min-width:56px;padding:9px 12px;font-size:19px}
+
+  .feel-choices .fc-item{font-size:19px;padding:14px 8px}
+
+  .btn-primary,.btn-ghost{font-size:16px;padding:11px 18px}
+  .btn-primary.big{font-size:18px}
+}
+
+/* ============================================================
+   v2.4 · 遮挡修复层
+   ============================================================ */
+
+/* F1 · 小哇 Buddy 放到右上角，避开左侧标题区 */
+.char-buddy{
+  left:auto !important;right:8px !important;
+  top:118px !important;
+}
+/* 仅在以下场景隐藏：封面、最终庆祝、终章拼图/信件、第五幕黑客终端 */
+.scene[data-scene="cover"].active ~ .char-buddy,
+.scene.final.active ~ .char-buddy,
+.scene.puzzle-scene.active ~ .char-buddy,
+.scene[data-scene="letter"].active ~ .char-buddy,
+.scene.active[data-scene="act5"] ~ .char-buddy{display:none !important}
+/* 短屏稍微再下移一点，避开缩小后的 page-header */
+@media (max-height:700px){
+  .char-buddy{top:108px !important}
+}
+
+/* Buddy 气泡：放到小哇左下方（贴右侧时只能往左伸） */
+.buddy-bubble{
+  left:auto !important;right:54px !important;top:54px !important;
+  min-width:110px !important;max-width:160px !important;
+  padding:6px 10px !important;
+  font-size:12px !important;
+  transform:rotate(-2deg) !important;
+  transform-origin:top right !important;
+}
+.bubble-text{font-size:12px !important;line-height:1.5 !important}
+/* 气泡尾巴改为指向右上角的小哇 */
+.bubble-tail{
+  left:auto !important;right:18px !important;top:-10px !important;
+  border-right:none !important;
+  border-left:9px solid transparent !important;
+  border-right:9px solid transparent !important;
+  border-bottom:12px solid var(--cream) !important;
+  border-top:none !important;
+  filter:drop-shadow(0 -2px 0 var(--ink)) !important;
+}
+.bubble-tail::before{display:none !important}
+
+/* F2 · act1 五光之门给 HUD 让位 */
+.gate-portal{padding-top:64px !important}
+@media (max-height:700px){
+  .gate-portal{padding-top:54px !important}
+}
+
+/* F3 · act2/3/4 通用 puzzle-card 给 HUD+章节头让位，防止顶部超出 */
+.act-page > .puzzle-card:not(.terminal){
+  top:130px;max-height:calc(100% - 146px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+@media (max-height:700px){
+  .act-page > .puzzle-card:not(.terminal){
+    top:118px;max-height:calc(100% - 132px);
+  }
+}
+
+/* F4 · act5 终端再下移 10px，避开大字 page-header 阴影 */
+.scene[data-scene="act5"] .puzzle-card.terminal{
+  top:140px !important;
+}
+@media (max-height:700px){
+  .scene[data-scene="act5"] .puzzle-card.terminal{top:126px !important}
+}
+
+/* F5 · act6 灵魂测试改用 top 绝对定位，脱离 margin 漂移 */
+.soul-quiz{
+  position:absolute !important;
+  top:140px;left:50%;transform:translateX(-50%);
+  margin:0 !important;
+  width:calc(100% - 28px);max-width:380px;
+  max-height:calc(100% - 156px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.soul-result{
+  position:absolute !important;
+  top:120px;left:50%;transform:translateX(-50%);
+  margin:0 !important;
+  width:calc(100% - 28px);max-width:380px;
+  max-height:calc(100% - 136px);
+  overflow-y:auto;
+}
+@media (max-height:700px){
+  .soul-quiz{top:120px;max-height:calc(100% - 136px)}
+  .soul-result{top:104px;max-height:calc(100% - 120px)}
+}
+
+/* F6 · letter 信件场景给 HUD 让位 */
+.letter-wrap{padding-top:64px !important}
+@media (max-height:700px){
+  .letter-wrap{padding-top:56px !important}
+}
+
+/* F7 · letter actions 显示后兜底隐藏 scroll-hint */
+.letter-actions.show ~ .lp-scroll-hint,
+.letter-scene .letter-actions.show + .lp-scroll-hint{
+  opacity:0 !important;pointer-events:none;
+}
+
+/* F8 · cover 主标自适应窄屏防溢出 */
+.cover-title .t-main{
+  font-size:clamp(58px, 19vw, 82px) !important;
+}
+
+/* F9 · 终章 puzzle-scene 顶部留白与 HUD 对齐 */
+.puzzle-scene::before{height:56px !important}
+@media (max-height:700px){
+  .puzzle-scene::before{height:48px !important}
+}
+
+/* F10 · 让 HUD 自身更紧凑，所有场景一致 */
+.hud{padding:8px 12px 6px}
+
+/* 通用 · puzzle-card 内部按钮区作为 sticky 底，配合滚动 */
+.act-page > .puzzle-card:not(.terminal) .pc-actions{
+  position:sticky;bottom:-2px;
+  background:inherit;
+  padding-top:8px;margin-top:auto;
+  z-index:2;
+}
+

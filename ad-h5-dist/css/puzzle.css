@@ -1,0 +1,314 @@
+/* ============================================================
+   拼图小游戏 · 美式卡通贴纸风
+   · 改用 flex 列布局，自适应所有屏高/屏宽
+   · 棋盘根据可用空间动态缩放，永远不出界
+   ============================================================ */
+
+.puzzle-scene{
+  display:flex !important;flex-direction:column;
+  padding:14px 14px 16px;
+}
+.puzzle-scene > .bg-image,
+.puzzle-scene > .bg-vignette,
+.puzzle-scene > .particles{
+  position:absolute;inset:0;
+}
+
+.puzzle-scene .bg-image{opacity:.55}
+.puzzle-scene .bg-vignette{
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55) 100%);
+}
+
+/* ---- 顶部留白：让 HUD 不挡 ---- */
+.puzzle-scene::before{
+  content:"";display:block;height:48px;flex-shrink:0;
+}
+
+/* ---- 头部：紧凑卡片 ---- */
+.puzzle-header{
+  position:relative;z-index:4;text-align:center;flex-shrink:0;
+  margin-bottom:10px;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .3s both;
+}
+.puzzle-header .ph-no{
+  display:inline-block;padding:3px 10px;border-radius:14px;
+  background:var(--butter);border:2.5px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  font-family:"Luckiest Guy",cursive;font-size:11px;letter-spacing:2px;color:var(--ink);
+  transform:rotate(-2deg);
+}
+.puzzle-header .ph-ttl{
+  margin:6px 0 4px;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:24px;letter-spacing:2px;color:var(--cream);line-height:1.15;
+  text-shadow:
+    -1.5px -1.5px 0 var(--ink),  1.5px -1.5px 0 var(--ink),
+    -1.5px  1.5px 0 var(--ink),  1.5px  1.5px 0 var(--ink),
+    -1.5px  0    0 var(--ink),   1.5px  0    0 var(--ink),
+     0   -1.5px  0 var(--ink),   0    1.5px  0 var(--ink),
+     3px 4px 0 var(--ink);
+}
+.puzzle-header .ph-sub{
+  display:inline-block;
+  padding:3px 10px;border-radius:14px;
+  background:var(--pink);border:2.5px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;font-weight:700;
+  font-size:11px;letter-spacing:1px;color:var(--ink);
+  transform:rotate(1deg);
+}
+
+/* ---- 棋盘容器：吃掉中间剩余高度 ---- */
+.pz-board-wrap{
+  position:relative;z-index:3;flex:1 1 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:0; /* flex 子项的关键，否则会撑开 */
+  width:100%;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .5s both;
+  gap:12px;
+}
+
+/* 棋盘正方形：根据父容器的可用宽和高的最小值来决定大小 */
+.pz-board{
+  position:relative;
+  /* min(父宽, 父高 - 统计区高度) 都是 100%，自适应 */
+  width:min(100%, 320px);
+  aspect-ratio:1 / 1;
+  /* 兼容不支持 aspect-ratio 的浏览器 */
+  max-height:calc(100% - 50px);
+  border-radius:18px;
+  background:var(--cream);
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  transform:rotate(-1deg);
+}
+/* 让棋盘在容器里居中，并保持正方形（基于 min(width, height)） */
+@supports not (aspect-ratio: 1) {
+  .pz-board{padding-top:100%;height:0}
+}
+
+.pz-tile{
+  position:absolute;
+  width:calc(100% / 3);height:calc(100% / 3);
+  background:var(--paper);
+  background-size:300% 300%;
+  background-repeat:no-repeat;
+  border:3px solid var(--ink);
+  box-sizing:border-box;
+  cursor:grab;
+  transition:left .25s cubic-bezier(.2,1.6,.3,1),top .25s cubic-bezier(.2,1.6,.3,1),box-shadow .15s,transform .15s;
+  touch-action:none;
+  user-select:none;
+}
+/* 3×3 模式（默认） */
+.pz-board-3 .pz-tile{
+  width:calc(100% / 3);height:calc(100% / 3);
+  background-size:300% 300%;
+}
+/* 5×5 模式（旧兼容） */
+.pz-board-5 .pz-tile{
+  width:calc(100% / 5);height:calc(100% / 5);
+  border-width:2px;
+  background-size:500% 500%;
+}
+.pz-board-5 .pz-tile::after{
+  font-size:10px;padding:0 4px;
+}
+.pz-tile.empty{
+  background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.08) 6px 12px),var(--cream);
+  border-style:dashed;border-color:rgba(0,0,0,.3);
+  cursor:default;pointer-events:none;
+}
+.pz-tile.movable{
+  box-shadow:inset 0 0 0 3px var(--butter);
+  cursor:pointer;
+}
+.pz-tile::after{
+  content:attr(data-n);
+  position:absolute;bottom:4px;right:5px;
+  font-size:13px;font-family:"Fredoka",sans-serif;font-weight:900;
+  color:var(--cream);
+  background:var(--ink);
+  border-radius:6px;padding:1px 6px;
+  opacity:.92;
+  box-shadow:0 2px 0 rgba(0,0,0,.4);
+  pointer-events:none;
+}
+.pz-tile.dragging{
+  cursor:grabbing;
+  z-index:50;
+  box-shadow:0 12px 0 rgba(0,0,0,.35),0 18px 28px rgba(0,0,0,.4);
+  transition:none; /* 拖拽时无过渡 */
+}
+.pz-tile.drop-hover{
+  box-shadow:inset 0 0 0 4px var(--cherry),0 0 0 4px var(--butter);
+  animation:tileHighlight 1s ease-in-out infinite;
+}
+.pz-tile.correct{
+  box-shadow:inset 0 0 0 3px var(--lime);
+  animation:tileCorrect .5s ease;
+}
+.pz-tile.selected{
+  box-shadow:inset 0 0 0 4px var(--butter),0 0 0 3px var(--ink);
+  z-index:30;transform:scale(1.05);
+  animation:tileHighlight 1s ease-in-out infinite;
+}
+
+/* ---- 统计：紧贴棋盘下方 ---- */
+.pz-stats{
+  display:flex;gap:10px;justify-content:center;flex-shrink:0;
+}
+.pz-stat{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:16px;
+  background:var(--cream);
+  border:2.5px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-weight:700;font-size:11px;color:var(--ink);letter-spacing:1px;
+}
+.pz-stat:nth-child(1){background:var(--butter);transform:rotate(-2deg)}
+.pz-stat:nth-child(2){background:var(--pink);transform:rotate(2deg)}
+.pz-stat:nth-child(3){background:var(--sky);transform:rotate(-1deg)}
+.pz-stat b#pzTime.danger{color:#fff;background:var(--cherry);padding:0 6px;border-radius:6px;animation:pulse 1s ease-in-out infinite}
+.pz-stat b{
+  font-family:"Luckiest Guy",cursive;font-size:14px;color:var(--cherry);
+  -webkit-text-stroke:.5px var(--ink);
+}
+
+/* ---- 操作按钮：底部 flex item ---- */
+.pz-actions{
+  position:relative;z-index:4;flex-shrink:0;
+  margin-top:10px;
+  display:flex;gap:10px;justify-content:center;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .8s both;
+}
+.pz-actions .btn-ghost{
+  flex:1;max-width:160px;
+  padding:9px 12px;font-size:12px;letter-spacing:1px;
+}
+
+/* ---- 拼图场景内隐藏角色（避免遮挡按钮） ---- */
+.scene.puzzle-scene.active ~ .char-buddy{display:none}
+
+/* ---- 完成弹窗 ---- */
+.pz-win{
+  position:absolute;inset:0;z-index:200;
+  background:
+    repeating-linear-gradient(45deg,rgba(0,0,0,.7) 0 20px,rgba(0,0,0,.8) 20px 40px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:popIn .5s ease;
+}
+.pz-win-card{
+  width:82%;max-width:320px;padding:26px 22px 22px;
+  background:var(--cream);
+  border:var(--stroke-thick);border-radius:22px;
+  box-shadow:var(--shadow-lg);
+  text-align:center;
+  transform:rotate(-2deg);
+  animation:modalPopCartoon .7s cubic-bezier(.2,1.6,.3,1);
+}
+.pz-win-sticker{
+  font-size:64px;line-height:1;
+  filter:drop-shadow(3px 3px 0 var(--ink));
+  animation:trophyBounce 1.2s ease-in-out infinite;
+}
+.pz-win-card h3{
+  margin-top:6px;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:26px;letter-spacing:2px;color:var(--cherry);
+  -webkit-text-stroke:1px var(--ink);
+}
+.pz-win-card p{
+  margin:8px 0 12px;
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:13px;line-height:1.7;color:var(--ink);font-weight:500;
+}
+.pz-win-stats{
+  display:flex;justify-content:center;gap:24px;
+  padding:8px 0;margin-bottom:12px;
+  border-top:2px dashed rgba(0,0,0,.15);
+  border-bottom:2px dashed rgba(0,0,0,.15);
+}
+.pz-win-stats > div{display:flex;flex-direction:column;gap:2px}
+.pz-win-stats span{font-size:10px;color:var(--violet);letter-spacing:2px;font-weight:700}
+.pz-win-stats b{
+  font-family:"Luckiest Guy",cursive;font-size:20px;color:var(--cherry);
+  -webkit-text-stroke:.5px var(--ink);
+}
+
+/* 拼图入场提示 toast */
+.pz-unlock-toast{
+  position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-3deg);
+  padding:18px 28px;border-radius:20px;
+  background:var(--butter);
+  border:var(--stroke-thick);box-shadow:var(--shadow-lg);
+  text-align:center;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  color:var(--cherry);
+  z-index:310;
+  animation:unlockPop .8s cubic-bezier(.2,1.6,.3,1),unlockFadeOut .4s ease 2.4s forwards;
+  -webkit-text-stroke:1px var(--ink);
+}
+.pz-unlock-toast .big{display:block;font-size:22px;letter-spacing:3px;line-height:1.2}
+.pz-unlock-toast .sm{
+  display:block;margin-top:4px;font-size:12px;color:var(--ink);letter-spacing:2px;
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;font-weight:700;
+  -webkit-text-stroke:0;
+}
+
+/* ---- 动画 ---- */
+@keyframes tileHighlight{
+  0%,100%{box-shadow:inset 0 0 0 3px var(--butter)}
+  50%{box-shadow:inset 0 0 0 3px var(--butter),0 0 12px rgba(255,212,77,.6)}
+}
+@keyframes tileCorrect{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+@keyframes trophyBounce{
+  0%,100%{transform:translateY(0) rotate(-5deg)}
+  50%{transform:translateY(-8px) rotate(5deg)}
+}
+@keyframes unlockPop{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(.3)}
+  60%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1.1)}
+  100%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+}
+@keyframes unlockFadeOut{
+  to{opacity:0;transform:translate(-50%,-60%) rotate(-3deg) scale(.9)}
+}
+
+/* ---- 响应式 ---- */
+/* 短屏（iPhone SE/小米等约 568-700px 高） */
+@media (max-height:700px){
+  .puzzle-scene{padding:10px 12px 12px}
+  .puzzle-scene::before{height:42px}
+  .puzzle-header{margin-bottom:6px}
+  .puzzle-header .ph-ttl{font-size:20px;text-shadow:-1.5px -1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink),1.5px 1.5px 0 var(--ink),0 -1.5px 0 var(--ink),0 1.5px 0 var(--ink),-1.5px 0 0 var(--ink),1.5px 0 0 var(--ink),2.5px 4px 0 var(--ink)}
+  .puzzle-header .ph-sub{font-size:10px;padding:2px 8px}
+  .pz-board-wrap{gap:8px}
+  .pz-board{max-height:calc(100% - 42px)}
+  .pz-stat{padding:3px 10px;font-size:10px}
+  .pz-stat b{font-size:13px}
+  .pz-actions{margin-top:6px}
+  .pz-actions .btn-ghost{padding:7px 10px;font-size:11px}
+}
+@media (max-height:600px){
+  .puzzle-header .ph-no{display:none}
+  .puzzle-header .ph-sub{display:none}
+}
+
+/* 窄屏（<360px） */
+@media (max-width:360px){
+  .pz-board{width:min(100%, 280px)}
+  .pz-tile::after{font-size:9px;padding:0 3px}
+  .pz-win-card h3{font-size:22px}
+}
+
+/* 超宽屏（PC 上居中后） */
+@media (min-aspect-ratio: 9/16){
+  .pz-board{max-width:300px}
+}

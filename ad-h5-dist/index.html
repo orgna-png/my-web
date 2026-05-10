@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0a14" />
+  <title>消失的AD配方 · 娃哈哈 AD钙奶 30 周年悬疑档案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&family=Bangers&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/buddy.css" />
+  <link rel="stylesheet" href="css/puzzle.css" />
+  <link rel="stylesheet" href="css/final.css" />
+  <link rel="stylesheet" href="css/audio.css" />
+  <link rel="stylesheet" href="css/v2-bigtype.css" />
+</head>
+<body>
+
+  <!-- 全局资源预加载（显示加载进度） -->
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-brand">WAHAHA · AD · 30</div>
+    <div class="loader-sub">时光档案加载中</div>
+    <div class="loader-progress"><div class="loader-bar" id="loaderBar"></div></div>
+  </div>
+
+  <!-- 舞台 -->
+  <div id="stage">
+
+    <!-- 顶部 HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-logo">
+        <span class="logo-mark">AD</span>
+        <span class="logo-text">30<small> 周年档案</small></span>
+      </div>
+      <div class="hud-fragments" aria-label="记忆碎片">
+        <span class="frag-dot" data-idx="0" style="--c:#7be37b"></span>
+        <span class="frag-dot" data-idx="1" style="--c:#ff8ab0"></span>
+        <span class="frag-dot" data-idx="2" style="--c:#ffad6a"></span>
+        <span class="frag-dot" data-idx="3" style="--c:#6abfff"></span>
+        <span class="frag-dot" data-idx="4" style="--c:#d89fff"></span>
+      </div>
+      <button class="hud-mute" id="hudMute" aria-label="音效开关" title="音效 / BGM 开关">
+        <span class="hud-mute-on">🔊</span>
+        <span class="hud-mute-off">🔇</span>
+      </button>
+    </header>
+
+    <!-- ========== 0. 封面 ========== -->
+    <section class="scene cover active" data-scene="cover">
+      <div class="bg-image cover-bg-img"></div>
+      <div class="bg-gradient cover-grad"></div>
+      <div class="bg-vignette"></div>
+      <div class="particles" id="coverParticles"></div>
+
+      <div class="cover-inner">
+        <div class="cover-brand">
+          <span class="line"></span>
+          <span class="text">娃哈哈 · AD钙奶 30 周年</span>
+          <span class="line"></span>
+        </div>
+        <h1 class="cover-title">
+          <span class="t-sub">悬疑档案 · Vol.01</span>
+          <span class="t-main">消失的<em>AD配方</em></span>
+          <span class="t-en">The Missing Formula</span>
+        </h1>
+        <div class="cover-meta">
+          <div class="meta-item"><span>🕰</span>1996 — 2026</div>
+          <div class="meta-item"><span>🔍</span>五片记忆碎片</div>
+          <div class="meta-item"><span>🎭</span>七幕沉浸剧场</div>
+        </div>
+      </div>
+
+      <button class="cover-cta" id="coverCta">
+        <span class="cta-inner">开启档案</span>
+        <span class="cta-arrow">→</span>
+      </button>
+      <div class="audio-hint">点击即可开启音效与BGM</div>
+      <div class="cover-hint">— 建议佩戴耳机，沉浸体验 —</div>
+    </section>
+
+    <!-- ========== 第一幕：老厂房 ========== -->
+    <section class="scene act1" data-scene="act1">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act1-factory.png')"></div>
+      <div class="bg-vignette strong"></div>
+      <div class="particles dust" id="act1Particles"></div>
+
+      <div class="act-chapter">
+        <div class="ch-no">第一幕</div>
+        <div class="ch-ttl">密室疑云</div>
+        <div class="ch-year">2026 · 5 月</div>
+      </div>
+
+      <div class="act-narration">
+        <p>午夜 12 点，<em>30 周年限定配方</em>消失。</p>
+        <p>烧焦便签里，藏着穿越时光的密钥。</p>
+      </div>
+
+      <div class="safe-prompt" id="safePrompt">
+        <div class="sp-ring"></div>
+        <div class="sp-core">🔐</div>
+        <div class="sp-label">点击保险柜</div>
+      </div>
+
+      <!-- 烧焦便签 -->
+      <div class="note-paper hidden" id="safeNote">
+        <div class="note-burn"></div>
+        <p class="note-ttl">— 烧焦的便签 —</p>
+        <p class="note-body">
+          配方藏在<em>记忆</em>里。<br/>
+          穿越五扇时光之门，<br/>
+          集齐 <strong>5 片碎片</strong>，<br/>
+          真相就会回来。
+        </p>
+        <div class="note-hand">🤚</div>
+      </div>
+
+      <!-- 五扇光之门 -->
+      <div class="gate-portal hidden" id="gatePortal">
+        <div class="portal-glow"></div>
+        <div class="portal-head">
+          <span class="portal-line"></span>
+          <span class="portal-ttl">选择一扇时光之门</span>
+          <span class="portal-line"></span>
+        </div>
+        <div class="gates">
+          <button class="gate" data-go="act2">
+            <div class="gate-thumb" style="background-image:url('assets/scenes/act2-shop.png')"></div>
+            <div class="gate-over"></div>
+            <div class="gate-info">
+              <div class="gate-year">1996</div>
+              <div class="gate-name">诞生之谜</div>
+              <div class="gate-tag">· 小卖部 ·</div>
+            </div>
+            <div class="gate-check">✓</div>
+          </button>
+          <button class="gate" data-go="act3">
+            <div class="gate-thumb" style="background-image:url('assets/scenes/act3-classroom.png')"></div>
+            <div class="gate-over"></div>
+            <div class="gate-info">
+              <div class="gate-year">2000</div>
+              <div class="gate-name">课间十分钟</div>
+              <div class="gate-tag">· 教室 ·</div>
+            </div>
+            <div class="gate-check">✓</div>
+          </button>
+          <button class="gate" data-go="act4">
+            <div class="gate-thumb" style="background-image:url('assets/scenes/act4-street.png')"></div>
+            <div class="gate-over"></div>
+            <div class="gate-info">
+              <div class="gate-year">2010</div>
+              <div class="gate-name">放学路上</div>
+              <div class="gate-tag">· 老街 ·</div>
+            </div>
+            <div class="gate-check">✓</div>
+          </button>
+          <button class="gate" data-go="act5">
+            <div class="gate-thumb" style="background-image:url('assets/scenes/act5-office.png')"></div>
+            <div class="gate-over"></div>
+            <div class="gate-info">
+              <div class="gate-year">2020</div>
+              <div class="gate-name">深夜加班</div>
+              <div class="gate-tag">· 写字楼 ·</div>
+            </div>
+            <div class="gate-check">✓</div>
+          </button>
+          <button class="gate" data-go="act6">
+            <div class="gate-thumb" style="background-image:url('assets/scenes/act6-stage.png')"></div>
+            <div class="gate-over"></div>
+            <div class="gate-info">
+              <div class="gate-year">2026</div>
+              <div class="gate-name">天选时刻</div>
+              <div class="gate-tag">· 演唱会 ·</div>
+            </div>
+            <div class="gate-check">✓</div>
+          </button>
+        </div>
+        <div class="portal-tip">
+          已收集 <b id="fragCount">0</b> / 5 片记忆碎片
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 第二幕：1996 小卖部 ========== -->
+    <section class="scene act-page" data-scene="act2">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act2-shop.png')"></div>
+      <div class="bg-vignette"></div>
+
+      <div class="page-header">
+        <div class="ph-no">— 第二幕 · 1996 —</div>
+        <h2 class="ph-ttl">诞生之谜</h2>
+        <div class="ph-sub">"还记得小卖部里第一次拧开 AD 钙奶的声音吗？"</div>
+      </div>
+
+      <div class="puzzle-card">
+        <div class="pc-label">🔐 4 位密码锁</div>
+        <div class="pc-hint">
+          按 <em>A → D → Ca</em> 的顺序，<br/>
+          连成 4 位元素序号密码。
+        </div>
+
+        <div class="pc-brand-clue">
+          🥛 A、D、Ca 正是 <b>AD 钙奶</b> 的三大营养成分：<br/>
+          <em>维生素 A</em> · <em>维生素 D</em> · <em>钙</em>
+        </div>
+
+        <!-- 元素周期表（仅参考用） -->
+        <div class="periodic-board" id="periodicBoard">
+          <div class="pb-row">
+            <div class="pb-cell" data-el="H">H<span>1</span></div>
+            <div class="pb-cell hint" data-el="A">A<span>?</span></div>
+            <div class="pb-cell" data-el="Li">Li<span>3</span></div>
+            <div class="pb-cell hint" data-el="D">D<span>?</span></div>
+            <div class="pb-cell" data-el="B">B<span>5</span></div>
+          </div>
+          <div class="pb-row">
+            <div class="pb-cell" data-el="C">C<span>6</span></div>
+            <div class="pb-cell" data-el="N">N<span>7</span></div>
+            <div class="pb-cell" data-el="O">O<span>8</span></div>
+            <div class="pb-cell" data-el="F">F<span>9</span></div>
+            <div class="pb-cell hint" data-el="Ca">Ca<span>?</span></div>
+          </div>
+        </div>
+        <div class="pc-clue">💡 Ca（钙）是周期表<em>第 20 号</em>元素</div>
+
+        <!-- 4 位密码锁 -->
+        <div class="lock-row" id="lockRow">
+          <div class="lock-wheel" data-pos="0">
+            <button class="lw-up" data-d="1" data-i="0">▲</button>
+            <div class="lw-num" id="lw0">0</div>
+            <button class="lw-down" data-d="-1" data-i="0">▼</button>
+          </div>
+          <div class="lock-wheel" data-pos="1">
+            <button class="lw-up" data-d="1" data-i="1">▲</button>
+            <div class="lw-num" id="lw1">0</div>
+            <button class="lw-down" data-d="-1" data-i="1">▼</button>
+          </div>
+          <div class="lock-wheel" data-pos="2">
+            <button class="lw-up" data-d="1" data-i="2">▲</button>
+            <div class="lw-num" id="lw2">0</div>
+            <button class="lw-down" data-d="-1" data-i="2">▼</button>
+          </div>
+          <div class="lock-wheel" data-pos="3">
+            <button class="lw-up" data-d="1" data-i="3">▲</button>
+            <div class="lw-num" id="lw3">0</div>
+            <button class="lw-down" data-d="-1" data-i="3">▼</button>
+          </div>
+        </div>
+        <div class="lock-hint" id="lockHint">— 输入 4 位密码 —</div>
+
+        <div class="pc-actions">
+          <button class="btn-ghost" data-go="act1">← 返回</button>
+          <button class="btn-primary" data-act="2">解锁保险柜 🔓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 第三幕：2000 教室 ========== -->
+    <section class="scene act-page" data-scene="act3">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act3-classroom.png')"></div>
+      <div class="bg-vignette"></div>
+
+      <div class="page-header">
+        <div class="ph-no">— 第三幕 · 2000 —</div>
+        <h2 class="ph-ttl">课间十分钟</h2>
+        <div class="ph-sub">"同桌小美说：钥匙就锁在讲台抽屉里……"</div>
+      </div>
+
+      <div class="puzzle-card">
+        <div class="pc-label">📝 谁是周三值日生</div>
+
+        <!-- 线索清单：点开抽屉/同桌/点名册 才能解锁 -->
+        <div class="clue-board" id="clueBoard">
+          <div class="clue-list">
+            <div class="clue-item locked" data-clue="1">
+              <span class="clue-no">①</span>
+              <span class="clue-txt">???</span>
+            </div>
+            <div class="clue-item locked" data-clue="2">
+              <span class="clue-no">②</span>
+              <span class="clue-txt">???</span>
+            </div>
+            <div class="clue-item locked" data-clue="3">
+              <span class="clue-no">③</span>
+              <span class="clue-txt">???</span>
+            </div>
+            <div class="clue-item locked" data-clue="4">
+              <span class="clue-no">④</span>
+              <span class="clue-txt">???</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="explore-row">
+          <button class="explore-btn" data-explore="1">📓 翻点名册</button>
+          <button class="explore-btn" data-explore="2">🗣️ 问同桌</button>
+          <button class="explore-btn" data-explore="3">🧹 看讲台抽屉</button>
+          <button class="explore-btn" data-explore="4">📊 看成绩单</button>
+        </div>
+
+        <div class="duty-board">
+          <div class="duty-row"><span class="d-day">周一</span><span class="d-name">王小明</span></div>
+          <div class="duty-row"><span class="d-day">周二</span><span class="d-name">李小红</span></div>
+          <div class="duty-row hl"><span class="d-day">周三</span><span class="d-name blank" id="dutySlot">＿＿＿</span></div>
+          <div class="duty-row"><span class="d-day">周四</span><span class="d-name">赵一凡</span></div>
+          <div class="duty-row"><span class="d-day">周五</span><span class="d-name">陈思齐</span></div>
+        </div>
+
+        <div class="name-choices six" id="nameChoices">
+          <button class="nc-item" data-name="张小明"><b>张小明</b></button>
+          <button class="nc-item" data-name="张大力"><b>张大力</b></button>
+          <button class="nc-item right" data-name="张大壮"><b>张大壮</b></button>
+          <button class="nc-item" data-name="张大山"><b>张大山</b></button>
+          <button class="nc-item" data-name="张大伟"><b>张大伟</b></button>
+          <button class="nc-item" data-name="陈思齐"><b>陈思齐</b></button>
+        </div>
+
+        <div class="pc-actions center">
+          <button class="btn-ghost" data-go="act1">← 返回</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 第四幕：2010 老街 ========== -->
+    <section class="scene act-page" data-scene="act4">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act4-street.png')"></div>
+      <div class="bg-vignette"></div>
+
+      <div class="page-header">
+        <div class="ph-no">— 第四幕 · 2010 —</div>
+        <h2 class="ph-ttl">放学路上</h2>
+        <div class="ph-sub">"滑板少年说：黑斗篷人往那边跑了，三条路里只有一条是真的……"</div>
+      </div>
+
+      <div class="puzzle-card" id="roadsCard">
+        <div class="pc-label">🛹 三岔路口的真相</div>
+        <div class="pc-hint">
+          每条路有 3 个线索，<br/>
+          <em>3 条全为真</em>的路才是正确的。
+        </div>
+
+        <div class="route-list" id="routeList">
+          <!-- 路线 A -->
+          <div class="route-card" data-route="A">
+            <div class="rc-head">
+              <span class="rc-icon">🍜</span>
+              <span class="rc-name">左 · 小吃街</span>
+              <span class="rc-status" id="rs-A">未勘察</span>
+            </div>
+            <div class="rc-clues">
+              <button class="rc-clue" data-route="A" data-idx="0">①</button>
+              <button class="rc-clue" data-route="A" data-idx="1">②</button>
+              <button class="rc-clue" data-route="A" data-idx="2">③</button>
+            </div>
+            <button class="btn-ghost rc-pick" data-pick="A">选这条</button>
+          </div>
+
+          <!-- 路线 B -->
+          <div class="route-card right" data-route="B">
+            <div class="rc-head">
+              <span class="rc-icon">🥛</span>
+              <span class="rc-name">中 · 小卖部</span>
+              <span class="rc-status" id="rs-B">未勘察</span>
+            </div>
+            <div class="rc-clues">
+              <button class="rc-clue" data-route="B" data-idx="0">①</button>
+              <button class="rc-clue" data-route="B" data-idx="1">②</button>
+              <button class="rc-clue" data-route="B" data-idx="2">③</button>
+            </div>
+            <button class="btn-ghost rc-pick" data-pick="B">选这条</button>
+          </div>
+
+          <!-- 路线 C -->
+          <div class="route-card" data-route="C">
+            <div class="rc-head">
+              <span class="rc-icon">📚</span>
+              <span class="rc-name">右 · 补习班</span>
+              <span class="rc-status" id="rs-C">未勘察</span>
+            </div>
+            <div class="rc-clues">
+              <button class="rc-clue" data-route="C" data-idx="0">①</button>
+              <button class="rc-clue" data-route="C" data-idx="1">②</button>
+              <button class="rc-clue" data-route="C" data-idx="2">③</button>
+            </div>
+            <button class="btn-ghost rc-pick" data-pick="C">选这条</button>
+          </div>
+        </div>
+
+        <div class="pc-actions center">
+          <button class="btn-ghost" data-go="act1">← 返回</button>
+        </div>
+      </div>
+
+      <!-- 废弃工厂 -->
+      <div class="ruin hidden" id="ruin">
+        <div class="ruin-bg"></div>
+        <div class="ruin-lamp"></div>
+        <div class="puzzle-card dark">
+          <div class="pc-label">🔥 一张烧焦的纸</div>
+          <div class="pc-hint tall">
+            真正的配方是<br/>
+            每个人心里那份<br/>
+            <span class="ink-slot" id="inkBlock">　　</span>
+          </div>
+          <!-- 四选一替代输入 -->
+          <div class="feel-choices" id="feelChoices">
+            <button class="fc-item" data-feel="童年">童年</button>
+            <button class="fc-item" data-feel="孤独">孤独</button>
+            <button class="fc-item right" data-feel="快乐">快乐</button>
+            <button class="fc-item" data-feel="疲惫">疲惫</button>
+          </div>
+          <div class="heart-meter">
+            <span class="hm-label">心跳</span>
+            <div class="hm-bar"><div class="hm-fill" id="heartFill"></div></div>
+          </div>
+          <div class="pc-actions center">
+            <button class="btn-ghost" id="ruinBack">← 退出</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 第五幕：2020 写字楼 ========== -->
+    <section class="scene act-page" data-scene="act5">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act5-office.png')"></div>
+      <div class="bg-vignette heavy"></div>
+
+      <div class="page-header">
+        <div class="ph-no">— 第五幕 · 2020 —</div>
+        <h2 class="ph-ttl">深夜加班</h2>
+        <div class="ph-sub">"黑斗篷人黑进了系统，留下一段加密代码……"</div>
+      </div>
+
+      <div class="puzzle-card terminal">
+        <div class="term-head">
+          <span class="td td-r"></span><span class="td td-y"></span><span class="td td-g"></span>
+          <span class="term-title">ad_calcium_formula.sh</span>
+        </div>
+        <div class="term-body">
+          <p class="t-line"><span class="prompt">$</span> decrypt --key=wahaha30</p>
+
+          <!-- 槽位 -->
+          <div class="formula-slots" id="formulaSlots">
+            <div class="fs-slot" data-need="A"><span class="fs-k">?</span></div>
+            <span class="fs-op">+</span>
+            <div class="fs-slot" data-need="D"><span class="fs-k">?</span></div>
+            <span class="fs-op">+</span>
+            <div class="fs-slot" data-need="Ca"><span class="fs-k">?</span></div>
+            <span class="fs-op">+</span>
+            <div class="fs-slot" data-need="milk"><span class="fs-k">?</span></div>
+          </div>
+
+          <p class="t-line comment hidden">👆 扫描瓶身数字，守护者自动归位</p>
+
+          <!-- 可拖拽的积木 -->
+          <div class="block-pool" id="blockPool">
+            <div class="fb-block" data-k="A" data-v="2">A<small>2</small></div>
+            <div class="fb-block" data-k="D" data-v="4">D<small>4</small></div>
+            <div class="fb-block" data-k="Ca" data-v="20">Ca<small>20</small></div>
+            <div class="fb-block missing" data-k="milk" data-v="?">
+              milk<small>?</small>
+            </div>
+          </div>
+
+          <!-- milk 线索提示（醒目卡片） -->
+          <div class="milk-clue" id="milkHint">
+            💡 <em>milk</em> = 娃哈哈 AD 钙奶的瓶身 ml 数 = <b>220</b>
+          </div>
+          <div class="scan-row">
+            <input type="number" id="milkInput" class="input-inline wider" min="0" max="999" placeholder="瓶身数字" />
+            <button class="scan-btn" id="scanBtn">📷 提交</button>
+          </div>
+
+          <!-- 扫描进度条 -->
+          <div class="term-progress" id="termProgress">
+            <span class="tp-label">&gt; DECRYPT</span>
+            <div class="tp-bar"><div class="tp-fill" id="tpFill"></div></div>
+            <span class="tp-pct" id="tpPct">0%</span>
+          </div>
+
+          <!-- 实时日志（打字机） -->
+          <div class="term-log" id="termLog">
+            <p class="tl-row"><span class="tl-ts">[00:00]</span>system ready. awaiting input…<span class="tl-caret"></span></p>
+          </div>
+
+          <p class="t-line formula-result" id="formulaResult" style="display:none">
+            &gt; 配方 = <b id="formulaSum">?</b>
+          </p>
+        </div>
+        <div class="pc-actions">
+          <button class="btn-ghost" data-go="act1">← 返回</button>
+          <button class="btn-primary" data-act="5">运行解密 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 第六幕：2026 演唱会 ========== -->
+    <section class="scene act-page" data-scene="act6">
+      <div class="bg-image act-bg" style="background-image:url('assets/scenes/act6-stage.png')"></div>
+      <div class="bg-vignette light"></div>
+
+      <div class="page-header">
+        <div class="ph-no">— 第六幕 · 2026 —</div>
+        <h2 class="ph-ttl">天选时刻</h2>
+        <div class="ph-sub">"配方已经完整，但最后一步——需要你灵魂的味道。"</div>
+      </div>
+
+      <!-- 四问灵魂测试 -->
+      <div class="soul-quiz" id="soulQuiz">
+        <div class="sq-progress"><b id="sqStep">1</b> / 4</div>
+
+        <div class="sq-slide active" data-step="1">
+          <div class="sq-q">周末早上醒来，你第一件事是？</div>
+          <div class="sq-opts">
+            <button class="sq-opt" data-flv="乳酸菌">📱 刷手机</button>
+            <button class="sq-opt" data-flv="蜜桃">🍫 吃零食</button>
+            <button class="sq-opt" data-flv="原味">🌱 发呆</button>
+            <button class="sq-opt" data-flv="胶原蛋白">☕ 慢慢泡咖啡</button>
+          </div>
+        </div>
+
+        <div class="sq-slide" data-step="2">
+          <div class="sq-q">朋友难过时，你会？</div>
+          <div class="sq-opts">
+            <button class="sq-opt" data-flv="草莓">😄 讲笑话</button>
+            <button class="sq-opt" data-flv="原味">🤗 静静陪着他</button>
+            <button class="sq-opt" data-flv="蜜桃">🍰 买好吃的</button>
+            <button class="sq-opt" data-flv="胶原蛋白">💬 温柔分析</button>
+          </div>
+        </div>
+
+        <div class="sq-slide" data-step="3">
+          <div class="sq-q">你最怀念的童年味道是？</div>
+          <div class="sq-opts">
+            <button class="sq-opt" data-flv="蜜桃">🌶️ 辣条</button>
+            <button class="sq-opt" data-flv="原味">🥛 AD 钙奶</button>
+            <button class="sq-opt" data-flv="草莓">🍦 雪糕</button>
+            <button class="sq-opt" data-flv="乳酸菌">🧋 汽水</button>
+          </div>
+        </div>
+
+        <div class="sq-slide" data-step="4">
+          <div class="sq-q">深夜失眠时，你会？</div>
+          <div class="sq-opts">
+            <button class="sq-opt" data-flv="乳酸菌">🎧 听播客</button>
+            <button class="sq-opt" data-flv="草莓">📺 追剧</button>
+            <button class="sq-opt" data-flv="胶原蛋白">🛁 热水澡</button>
+            <button class="sq-opt" data-flv="原味">📖 看一本书</button>
+          </div>
+        </div>
+
+        <div class="pc-actions center">
+          <button class="btn-ghost" data-go="act1">← 返回</button>
+        </div>
+      </div>
+
+      <!-- 结果页 -->
+      <div class="soul-result hidden" id="soulResult">
+        <div class="sr-card">
+          <div class="sr-ring"></div>
+          <div class="sr-emoji" id="srEmoji">🥛</div>
+          <div class="sr-tag">你的本命口味是</div>
+          <div class="sr-name" id="srName">原味</div>
+          <div class="sr-persona" id="srPersona">复古科学家</div>
+          <button class="btn-primary big" id="srConfirm">收下这个口味 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 终章 · 时光瓶自动拼合 ========== -->
+    <section class="scene puzzle-scene" data-scene="puzzle">
+      <div class="bg-image final-bg" style="background-image:url('assets/scenes/final-cosmic.png')"></div>
+      <div class="bg-vignette"></div>
+      <div class="particles gold" id="puzzleParticles"></div>
+
+      <div class="puzzle-header">
+        <div class="ph-no">— 最终时刻 —</div>
+        <h2 class="ph-ttl">时光拼图</h2>
+        <div class="ph-sub">五片记忆晶片归位，AD 时光瓶将会苏醒</div>
+      </div>
+
+      <!-- 时光瓶舞台 -->
+      <div class="tl-stage" id="tlStage">
+        <div class="tl-bottle" id="tlBottle">
+          <svg class="tl-outline" viewBox="0 0 200 300" aria-hidden="true">
+            <path d="M 70 20 L 130 20 L 130 50 Q 130 60 140 70 L 150 100 Q 160 130 160 180 Q 160 250 130 270 L 70 270 Q 40 250 40 180 Q 40 130 50 100 L 60 70 Q 70 60 70 50 Z"
+                  fill="rgba(255,255,255,.06)" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>
+          </svg>
+          <div class="tl-shard" data-year="1996" data-idx="0">
+            <div class="tl-shard-inner" style="--c1:#7be37b;--c2:#3ea45e">
+              <span class="tl-ico">🧪</span>
+            </div>
+          </div>
+          <div class="tl-shard" data-year="2000" data-idx="1">
+            <div class="tl-shard-inner" style="--c1:#ff8ab0;--c2:#c94a82">
+              <span class="tl-ico">📝</span>
+            </div>
+          </div>
+          <div class="tl-shard" data-year="2010" data-idx="2">
+            <div class="tl-shard-inner" style="--c1:#ffad6a;--c2:#d97a3a">
+              <span class="tl-ico">🛹</span>
+            </div>
+          </div>
+          <div class="tl-shard" data-year="2020" data-idx="3">
+            <div class="tl-shard-inner" style="--c1:#6abfff;--c2:#3f8ed0">
+              <span class="tl-ico">💻</span>
+            </div>
+          </div>
+          <div class="tl-shard" data-year="2026" data-idx="4">
+            <div class="tl-shard-inner" style="--c1:#d89fff;--c2:#a560e0">
+              <span class="tl-ico">🌈</span>
+            </div>
+          </div>
+          <div class="tl-glow"></div>
+        </div>
+        <div class="tl-eraword" id="tlEraword"></div>
+      </div>
+
+      <div class="tl-progress">
+        <span class="tl-dot" data-year="1996"></span>
+        <span class="tl-dot" data-year="2000"></span>
+        <span class="tl-dot" data-year="2010"></span>
+        <span class="tl-dot" data-year="2020"></span>
+        <span class="tl-dot" data-year="2026"></span>
+      </div>
+    </section>
+
+    <!-- ========== 3×3 拖拽拼图 ========== -->
+    <section class="scene puzzle-scene jigsaw-scene" data-scene="jigsaw">
+      <div class="bg-image final-bg" style="background-image:url('assets/scenes/final-cosmic.png')"></div>
+      <div class="bg-vignette"></div>
+
+      <div class="puzzle-header">
+        <div class="ph-no">— 最终挑战 —</div>
+        <h2 class="ph-ttl">九宫格拖拽拼图</h2>
+        <div class="ph-sub">拖动任意两块即可互换 · 把 AD 时光瓶拼回来</div>
+      </div>
+
+      <div class="pz-board-wrap">
+        <div class="pz-board pz-board-3" id="pzBoard">
+          <!-- 9 格由 JS 生成 -->
+        </div>
+        <div class="pz-stats">
+          <div class="pz-stat"><span class="pz-k">⏱</span><b id="pzTime">0</b><span class="pz-k">s</span></div>
+          <div class="pz-stat"><span class="pz-k">步数</span><b id="pzMoves">0</b></div>
+          <div class="pz-stat"><span class="pz-k">已拼对</span><b id="pzCorrect">0</b><span class="pz-k">/9</span></div>
+        </div>
+      </div>
+
+      <div class="pz-actions">
+        <button class="btn-ghost" id="pzShuffle">🔀 重新打乱</button>
+        <button class="btn-ghost" id="pzPreview">👁 预览原图(1次)</button>
+      </div>
+
+      <!-- 完成弹窗 -->
+      <div class="pz-win hidden" id="pzWin">
+        <div class="pz-win-card">
+          <div class="pz-win-sticker">🏆</div>
+          <h3 id="pzWinTitle">完美复原！</h3>
+          <p id="pzWinDesc">配方拼回来啦～<br/>来看看 30 周年的那封信吧</p>
+          <div class="pz-win-stats">
+            <div><span>用时</span><b id="pzWinTime">--</b></div>
+            <div><span>步数</span><b id="pzWinMoves">0</b></div>
+          </div>
+          <button class="btn-primary big" id="pzNext">阅读信件 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 手写信场景 ========== -->
+    <section class="scene letter-scene" data-scene="letter">
+      <div class="letter-backdrop"></div>
+      <div class="letter-particles" id="letterParticles"></div>
+
+      <div class="letter-wrap">
+        <div class="letter-paper" id="letterPaper">
+          <div class="lp-content" id="lpContent">
+            <p class="lp-greet">亲爱的时光守护者：</p>
+            <p>当你读到这封信时，五片记忆已经在你手中重新完整。</p>
+            <p>1996 年，我们第一次把 A、D 和钙装进那支小瓶子，想给成长中的孩子一份酸甜的守护。那时候不知道，这一装就是三十年。</p>
+            <p>你可能在 2000 年的课间偷偷喝过它，在 2010 年的放学路上和朋友分过一瓶，在 2020 年的深夜加班时靠它续过命。也可能，你刚刚才遇见它。</p>
+            <p>但没关系。</p>
+            <p>成长从来不是一场比赛，没有固定的起跑线。有人早一步，有人晚一步，可每一步都算数。就像配方里的 A、D、Ca，少了谁都不是 AD 钙奶——你生命中的每一段经历，也都是你不可或缺的成分。</p>
+            <p>也许你现在正站在某个路口，觉得前路模糊；也许你在深夜怀疑过自己的选择；也许你只是有点累，需要一点甜。</p>
+            <p>那这封信就是想告诉你：你已经走了这么远，从 1996 到 2026，从别人的故事到你自己的故事。你拼起的不仅是一个配方，更是属于自己的时光。</p>
+            <p>所以，继续走吧。带着你的本命口味，带着这五片光的记忆。酸酸甜甜的日子还在前面，而你已经证明了——你有能力把碎片拼成完整。</p>
+            <p class="lp-emph">下一个三十年，我们继续陪你。</p>
+            <p class="lp-slogan">酸酸甜甜，懂你可可爱爱。</p>
+            <div class="lp-sign">
+              <div class="lp-sig">娃哈哈 AD 钙奶</div>
+              <div class="lp-year">1996 — 2026</div>
+            </div>
+          </div>
+
+          <div class="lp-quill" id="lpQuill">🪶</div>
+        </div>
+
+        <div class="letter-actions hidden" id="letterActions">
+          <button class="btn-primary big" id="btnCert">🏅 领取守护者证书</button>
+          <button class="btn-ghost" id="btnReply">✉️ 写一封回信</button>
+          <button class="btn-ghost" id="btnSavePoster">📸 珍藏这封信</button>
+        </div>
+      </div>
+
+      <!-- 滑动提示（场景级，不随信纸滚动） -->
+      <div class="lp-scroll-hint" id="lpScrollHint">
+        <span>向下滑动继续阅读</span>
+        <div class="lp-arrow">↓</div>
+      </div>
+    </section>
+
+    <!-- ========== 时光胶囊弹窗 ========== -->
+    <div class="capsule-modal hidden" id="capsuleModal">
+      <div class="capsule-card">
+        <div class="cap-sticker">✉️</div>
+        <h3>写一句话给未来的自己</h3>
+        <p class="cap-sub">2030 年，我们替你把它送回来</p>
+        <textarea id="capText" maxlength="80" placeholder="例如：希望那时候的我，还记得这份酸甜……"></textarea>
+        <div class="cap-count"><span id="capCount">0</span> / 80</div>
+        <div class="cap-actions">
+          <button class="btn-ghost" id="capCancel">稍后再写</button>
+          <button class="btn-primary" id="capConfirm">封存时光胶囊 🌠</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 守护者证书弹窗 ========== -->
+    <div class="cert-modal hidden" id="certModal">
+      <div class="cert-card">
+        <div class="cert-seal">🏅</div>
+        <div class="cert-title">AD 时光守护者</div>
+        <div class="cert-sub">CERTIFICATE OF TIME-KEEPER</div>
+        <div class="cert-hr"></div>
+        <div class="cert-body">
+          兹证明
+          <div class="cert-num">第 <b id="certNo">00000</b> 位</div>
+          时光守护者，于 2026 年集齐五片记忆晶片，<br/>
+          成功复原了 AD 钙奶的时光配方。
+        </div>
+        <div class="cert-flavor">本命口味 · <b id="certFlv">原味</b></div>
+        <div class="cert-hr"></div>
+        <div class="cert-foot">娃哈哈 AD 钙奶 · 1996—2026</div>
+        <div class="cert-actions">
+          <button class="btn-ghost" id="certClose">收起</button>
+          <button class="btn-primary" id="certSave">保存证书</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 终章 ========== -->
+    <section class="scene final" data-scene="final">
+      <div class="bg-image final-bg" style="background-image:url('assets/scenes/final-cosmic.png')"></div>
+      <div class="bg-vignette light"></div>
+      <div class="particles gold" id="finalParticles"></div>
+
+      <div class="final-inner">
+        <div class="final-label">— 终章 · 配方复原 —</div>
+        <img class="final-bottle" src="assets/props/final-bottle.png" alt="30 周年限定时光配方" />
+        <div class="final-crown">
+          <span>30</span>
+          <small>周年限定</small>
+        </div>
+
+        <div class="persona-card hidden" id="personaCard"></div>
+
+        <h2 class="final-slogan">
+          <span class="fs-l1">陪你酸酸甜甜</span>
+          <span class="fs-l2">懂你可可爱爱</span>
+        </h2>
+        <p class="final-sub">AD 钙奶 · 30 周年 · 感谢每一个「天选 AD 人」</p>
+
+        <div class="final-btns">
+          <button class="btn-primary big" id="btnPoster">📸 生成我的专属海报</button>
+          <button class="btn-ghost" id="btnReplay">🔄 重新开启档案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 通用：碎片弹窗 ========== -->
+    <div class="frag-modal hidden" id="fragModal">
+      <div class="fm-backdrop"></div>
+      <div class="fm-rays"></div>
+      <div class="fm-inner">
+        <div class="fm-label">— 记忆碎片解锁 —</div>
+        <img class="fm-crystal" id="fmCrystal" src="" alt="记忆碎片" />
+        <h3 class="fm-title">碎片 <span id="fmIdx">①</span></h3>
+        <p class="fm-sub" id="fmSub">一段甜甜的回忆……</p>
+        <div class="fm-count">已收集 <b id="fmCount">1</b> / 5</div>
+        <button class="btn-primary big" id="fmOk">继续穿越</button>
+      </div>
+    </div>
+
+    <!-- 通用 toast -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- 穿梭转场 -->
+    <div class="transition hidden" id="transition">
+      <div class="trans-lines"></div>
+      <div class="trans-ring"></div>
+      <div class="trans-text">· 时光穿梭中 ·</div>
+    </div>
+
+    <!-- ========== 互动角色：AD 侦探 · 小哇 ========== -->
+    <div class="char-buddy hidden" id="buddy" data-emo="happy">
+      <div class="buddy-bubble" id="buddyBubble">
+        <p class="bubble-text" id="bubbleText">你好呀，我是小哇！</p>
+        <div class="bubble-tail"></div>
+      </div>
+      <div class="buddy-avatar" id="buddyAvatar" aria-label="互动角色 小哇">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" class="buddy-svg">
+          <ellipse cx="100" cy="252" rx="56" ry="6" fill="#1a0f14" opacity=".28"/>
+          <!-- 身体 -->
+          <path d="M 60 70 Q 60 56 74 54 L 126 54 Q 140 56 140 70 L 146 92 Q 152 112 152 140 Q 152 196 138 220 Q 132 236 124 240 L 76 240 Q 68 236 62 220 Q 48 196 48 140 Q 48 112 54 92 Z"
+                fill="#ffffff" stroke="#1a0f14" stroke-width="5" stroke-linejoin="round"/>
+          <!-- 绿标签 -->
+          <rect x="52" y="130" width="96" height="58" rx="3" fill="#6fd9a8" stroke="#1a0f14" stroke-width="4"/>
+          <text x="100" y="170" text-anchor="middle" fill="#1a0f14" font-family="'Luckiest Guy','Fredoka',sans-serif" font-size="28" font-weight="900">AD</text>
+          <!-- 瓶颈瓶盖 -->
+          <rect x="74" y="46" width="52" height="10" rx="2" fill="#ffffff" stroke="#1a0f14" stroke-width="4"/>
+          <rect x="72" y="30" width="56" height="18" rx="3" fill="#ff4a6a" stroke="#1a0f14" stroke-width="4"/>
+          <rect x="86" y="22" width="28" height="10" rx="2" fill="#ff4a6a" stroke="#1a0f14" stroke-width="4"/>
+          <!-- 侦探帽 -->
+          <g class="buddy-hat">
+            <path d="M 44 36 Q 44 12 100 10 Q 156 12 156 36 L 156 44 Q 130 52 100 52 Q 70 52 44 44 Z"
+                  fill="#8a5a30" stroke="#1a0f14" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="100" cy="12" r="4" fill="#5a3a18" stroke="#1a0f14" stroke-width="2"/>
+            <ellipse cx="100" cy="46" rx="60" ry="8" fill="#8a5a30" stroke="#1a0f14" stroke-width="4"/>
+            <path d="M 58 22 L 80 18 M 90 14 L 110 14 M 120 18 L 142 22" stroke="#5a3a18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 左手 -->
+          <g class="buddy-arm-l">
+            <path d="M 56 140 C 40 152 36 170 48 182 L 60 172 L 60 150 Z" fill="#ffffff" stroke="#1a0f14" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="48" cy="184" r="9" fill="#ffffff" stroke="#1a0f14" stroke-width="4"/>
+          </g>
+          <!-- 右手（持放大镜的臂） -->
+          <g class="buddy-arm-r">
+            <path d="M 144 140 C 158 146 166 150 168 152 L 156 162 L 144 156 Z" fill="#ffffff" stroke="#1a0f14" stroke-width="4.5" stroke-linejoin="round"/>
+          </g>
+          <!-- 放大镜 -->
+          <g class="buddy-glass">
+            <circle cx="170" cy="150" r="22" fill="#c8ecff" stroke="#1a0f14" stroke-width="4.5"/>
+            <path d="M 157 140 Q 163 136 171 138" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="182" y="168" width="8" height="34" rx="3" fill="#8a5a30" stroke="#1a0f14" stroke-width="3" transform="rotate(38 186 185)"/>
+          </g>
+          <!-- 腿+鞋 -->
+          <rect x="82" y="236" width="10" height="14" rx="3" fill="#ffffff" stroke="#1a0f14" stroke-width="3.5"/>
+          <rect x="108" y="236" width="10" height="14" rx="3" fill="#ffffff" stroke="#1a0f14" stroke-width="3.5"/>
+          <ellipse cx="87" cy="252" rx="10" ry="4" fill="#5a3a18" stroke="#1a0f14" stroke-width="3"/>
+          <ellipse cx="113" cy="252" rx="10" ry="4" fill="#5a3a18" stroke="#1a0f14" stroke-width="3"/>
+          <!-- 腮红 -->
+          <ellipse class="buddy-cheek l" cx="68" cy="108" rx="8" ry="5" fill="#ff8ab8" opacity=".85"/>
+          <ellipse class="buddy-cheek r" cx="132" cy="108" rx="8" ry="5" fill="#ff8ab8" opacity=".85"/>
+          <!-- 眼睛（default happy） -->
+          <g class="buddy-eyes">
+            <circle class="eye-l" cx="80" cy="100" r="7" fill="#1a0f14"/>
+            <circle class="eye-r" cx="120" cy="100" r="7" fill="#1a0f14"/>
+            <circle class="hl-l" cx="83" cy="97" r="2.6" fill="#ffffff"/>
+            <circle class="hl-r" cx="123" cy="97" r="2.6" fill="#ffffff"/>
+          </g>
+          <!-- 嘴（default：happy 微笑） -->
+          <path class="buddy-mouth" d="M 88 115 Q 100 126 112 115" stroke="#1a0f14" stroke-width="4" fill="#ff4a6a" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 思考灯泡 -->
+          <g class="buddy-bulb">
+            <circle cx="150" cy="30" r="11" fill="#ffd44d" stroke="#1a0f14" stroke-width="3"/>
+            <rect x="147" y="39" width="6" height="4" fill="#1a0f14"/>
+            <path d="M 138 30 L 134 30 M 162 30 L 166 30" stroke="#ffd44d" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <!-- wow 惊叹 -->
+          <g class="buddy-excl">
+            <circle cx="150" cy="34" r="11" fill="#ff4a6a" stroke="#1a0f14" stroke-width="3"/>
+            <text x="150" y="41" text-anchor="middle" fill="#ffffff" font-family="'Luckiest Guy',sans-serif" font-size="18" font-weight="900">!</text>
+          </g>
+          <!-- zzz 睡觉 -->
+          <g class="buddy-zzz">
+            <text x="142" y="80" fill="#9b5de5" font-family="'Luckiest Guy',sans-serif" font-size="22" font-weight="700">z</text>
+            <text x="152" y="62" fill="#9b5de5" font-family="'Luckiest Guy',sans-serif" font-size="16" font-weight="700">z</text>
+            <text x="160" y="48" fill="#9b5de5" font-family="'Luckiest Guy',sans-serif" font-size="12" font-weight="700">z</text>
+          </g>
+        </svg>
+        <!-- 提示圆点（有新消息） -->
+        <span class="buddy-dot hidden" id="buddyDot"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/letter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1296 @@
+/* ============================================================
+   《消失的AD配方》· 美式卡通风 H5
+   设计关键词：厚黑描边 · 扁平高饱和 · 贴纸感 · 手绘波浪 · 斜纹
+   ============================================================ */
+
+/* ---- 重置 ---- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;user-select:none;-webkit-user-select:none;background:#1a0f2a;color:#1a0a00;font-family:"Fredoka","ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:none;outline:none}
+button{cursor:pointer}
+img{display:block;max-width:100%;pointer-events:none}
+.hidden{display:none !important}
+em{font-style:normal}
+
+/* ---- CSS 变量 · 美式卡通配色 ---- */
+:root{
+  --ink:#1a0f14;           /* 墨色描边 */
+  --cream:#fff2d6;         /* 奶油黄 */
+  --butter:#ffd44d;        /* 蛋黄 */
+  --orange:#ff8b3c;        /* 活力橙 */
+  --cherry:#ff4a6a;        /* 樱桃红 */
+  --pink:#ff8ab8;          /* 泡泡糖粉 */
+  --mint:#6fd9a8;          /* 薄荷绿 */
+  --lime:#a6e34a;          /* 柠檬绿 */
+  --sky:#7ac6ff;           /* 天空蓝 */
+  --navy:#3e4a8c;          /* 夜空蓝 */
+  --violet:#9b5de5;        /* 葡萄紫 */
+  --plum:#4a2a5a;          /* 深紫 */
+  --paper:#faeecf;         /* 纸色 */
+
+  --shadow: 3px 3px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+  --shadow-soft: 0 6px 0 rgba(26,15,20,.25);
+  --radius: 18px;
+  --stroke: 3px solid var(--ink);
+  --stroke-thick: 4px solid var(--ink);
+}
+
+/* ---- Loader ---- */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:
+    repeating-linear-gradient(45deg,var(--butter) 0 20px,var(--cream) 20px 40px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  transition:opacity .8s ease;
+}
+#loader.done{opacity:0;pointer-events:none}
+.loader-ring{
+  width:68px;height:68px;border-radius:50%;
+  border:5px solid var(--ink);
+  border-right-color:var(--cherry);
+  background:var(--cream);
+  animation:spin 1.2s cubic-bezier(.4,.2,.6,.8) infinite;
+  box-shadow:var(--shadow);
+}
+.loader-brand{
+  font-family:"Luckiest Guy","Fredoka",cursive;font-weight:700;font-size:32px;letter-spacing:2px;
+  color:var(--cherry);
+  -webkit-text-stroke:2px var(--ink);
+  text-shadow:4px 4px 0 var(--ink);
+  transform:rotate(-3deg);
+}
+.loader-sub{color:var(--ink);font-weight:600;font-size:14px;letter-spacing:3px}
+.loader-progress{width:200px;height:14px;background:var(--cream);border:var(--stroke);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.loader-bar{
+  height:100%;width:0;
+  background:repeating-linear-gradient(45deg,var(--cherry) 0 8px,var(--pink) 8px 16px);
+  transition:width .3s ease;
+}
+
+/* ---- 舞台 9:16 ---- */
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--plum)}
+@media (min-aspect-ratio: 9/16){
+  #stage{
+    max-width:min(480px,calc(100vh * 0.5625));
+    left:50%;transform:translateX(-50%);
+    border-left:var(--stroke-thick);border-right:var(--stroke-thick);
+    box-shadow:0 0 60px rgba(0,0,0,.7);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(circle at 20% 20%,var(--pink) 0 6px,transparent 6px) 0 0 / 40px 40px,
+      radial-gradient(circle at 70% 70%,var(--butter) 0 6px,transparent 6px) 20px 20px / 40px 40px,
+      var(--plum);
+    opacity:.6;
+  }
+}
+
+/* ---- 场景通用 ---- */
+.scene{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.scene.active{opacity:1;pointer-events:auto;z-index:5}
+
+/* 背景插画 */
+.bg-image{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  transform:scale(1.03);transition:transform 8s ease;
+}
+.scene.active .bg-image{transform:scale(1)}
+
+/* 晕影（柔化，不抢卡通色） */
+.bg-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.35) 100%);
+}
+.bg-vignette.strong{
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55) 100%);
+}
+
+/* 半透明底色叠层 - 让文字更清晰 */
+.bg-overlay{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,transparent 30%,transparent 60%,rgba(0,0,0,.55) 100%);
+}
+
+/* ---- 粒子：卡通星星泡泡 ---- */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particles span{
+  position:absolute;display:block;
+  animation:floatBubble linear infinite;
+  font-size:16px;
+  filter:drop-shadow(2px 2px 0 var(--ink));
+}
+
+/* ========================================================
+   HUD（顶栏）
+======================================================== */
+.hud{
+  position:absolute;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 10px;
+  pointer-events:none;
+}
+.hud > *{pointer-events:auto}
+.hud-logo{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:20px;
+  background:var(--butter);
+  border:var(--stroke);box-shadow:var(--shadow);
+  transform:rotate(-2deg);
+}
+.logo-mark{
+  display:inline-block;padding:2px 8px;border-radius:6px;
+  background:var(--cherry);color:var(--cream);
+  font-family:"Luckiest Guy",cursive;font-size:14px;letter-spacing:1px;
+  border:2px solid var(--ink);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.logo-text{
+  font-family:"Luckiest Guy",cursive;font-weight:400;font-size:18px;letter-spacing:1px;
+  color:var(--ink);
+}
+.logo-text small{font-size:10px;font-family:"Fredoka",sans-serif;font-weight:700;margin-left:2px}
+
+.hud-fragments{
+  display:flex;gap:8px;padding:6px 10px;border-radius:20px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  transform:rotate(2deg);
+}
+.frag-dot{
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid var(--ink);
+  background:#fff;
+  transition:all .5s cubic-bezier(.2,1.6,.3,1);
+  position:relative;
+}
+.frag-dot.got{
+  background:var(--c);
+  transform:scale(1.15) rotate(15deg);
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+.frag-dot.got::after{
+  content:"✦";position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;
+  font-size:11px;color:var(--ink);
+  animation:sparkle 1.2s ease-in-out infinite;
+}
+
+/* ========================================================
+   0. 封面
+======================================================== */
+.cover-bg-img{
+  background-image:url("assets/scenes/cover-hero.png");
+}
+.cover-inner{
+  position:absolute;left:0;right:0;top:0;bottom:34%;z-index:3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 24px 0;
+}
+
+.cover-brand{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:6px 16px;border-radius:30px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:13px;letter-spacing:2px;color:var(--cherry);
+  transform:rotate(-2deg);
+  animation:popIn .8s cubic-bezier(.2,1.6,.3,1) .3s both;
+  margin-bottom:14px;
+}
+.cover-brand .text{font-weight:700}
+.cover-brand .line{display:none}
+
+.cover-title{
+  text-align:center;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .5s both;
+}
+.cover-title .t-sub{
+  display:inline-block;
+  padding:4px 14px;margin-bottom:14px;
+  background:var(--sky);border:var(--stroke);border-radius:20px;
+  box-shadow:var(--shadow);
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;
+  color:var(--ink);
+  transform:rotate(1deg);
+}
+.cover-title .t-main{
+  display:block;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:72px;line-height:1.18;letter-spacing:3px;color:var(--cream);
+  /* 八方向 3px 黑描边 + 5px 偏移硬阴影，避免 -webkit-text-stroke 在中文上重影 */
+  text-shadow:
+    -3px -3px 0 var(--ink),  3px -3px 0 var(--ink),
+    -3px  3px 0 var(--ink),  3px  3px 0 var(--ink),
+    -3px  0   0 var(--ink),  3px  0   0 var(--ink),
+     0  -3px 0 var(--ink),   0   3px 0 var(--ink),
+     5px 8px 0 var(--ink);
+  transform:rotate(-2deg);
+}
+.cover-title .t-main em{
+  display:inline-block;
+  font-style:normal;
+  color:var(--butter);
+  text-shadow:
+    -3px -3px 0 var(--ink),  3px -3px 0 var(--ink),
+    -3px  3px 0 var(--ink),  3px  3px 0 var(--ink),
+    -3px  0   0 var(--ink),  3px  0   0 var(--ink),
+     0  -3px 0 var(--ink),   0   3px 0 var(--ink),
+     5px 8px 0 var(--ink);
+  transform:rotate(2deg);
+}
+.cover-title .t-en{
+  display:inline-block;margin-top:18px;
+  padding:4px 14px;
+  background:var(--pink);border:var(--stroke);border-radius:20px;
+  box-shadow:var(--shadow);
+  font-family:"Bangers","Fredoka",sans-serif;font-weight:400;
+  font-size:18px;letter-spacing:2px;color:var(--ink);
+  transform:rotate(-1deg);
+}
+
+.cover-meta{
+  margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .9s both;
+}
+.meta-item{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:20px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:12px;color:var(--ink);letter-spacing:1px;
+}
+.meta-item:nth-child(1){background:var(--lime);transform:rotate(-2deg)}
+.meta-item:nth-child(2){background:var(--pink);transform:rotate(2deg)}
+.meta-item:nth-child(3){background:var(--sky);transform:rotate(-1deg)}
+
+.cover-cta{
+  position:absolute;top:auto;bottom:18%;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;
+  padding:18px 56px;min-width:200px;border-radius:40px;
+  background:var(--cherry);color:var(--cream);
+  font-family:"Luckiest Guy",cursive;font-size:22px;letter-spacing:3px;
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow-lg);
+  -webkit-text-stroke:1px var(--ink);
+  animation:ctaPopIn 1s cubic-bezier(.2,1.6,.3,1) 1.2s both;
+  z-index:6;
+  white-space:nowrap;
+}
+@keyframes ctaPopIn{
+  0%{opacity:0;transform:translateX(-50%) scale(.5)}
+  60%{opacity:1;transform:translateX(-50%) scale(1.05)}
+  100%{opacity:1;transform:translateX(-50%) scale(1)}
+}
+.cover-cta:active{transform:translateX(-50%) translateY(3px);box-shadow:3px 3px 0 var(--ink)}
+.cover-cta .cta-inner{
+  display:inline-block;text-align:center;line-height:1;
+}
+.cta-arrow{
+  position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  font-size:24px;font-weight:900;transition:transform .3s;
+  -webkit-text-stroke:1.5px var(--ink);
+}
+.cover-cta:hover .cta-arrow{transform:translateY(-50%) translateX(6px)}
+
+.cover-hint{
+  position:absolute;bottom:11%;left:0;right:0;text-align:center;z-index:5;
+  font-weight:700;font-size:12px;color:var(--cream);letter-spacing:3px;
+  text-shadow:2px 2px 0 var(--ink);
+  animation:breath 2s ease-in-out infinite;
+}
+
+/* ========================================================
+   第一幕
+======================================================== */
+.act-chapter{
+  position:absolute;top:58px;left:16px;z-index:4;
+  padding:10px 16px;border-radius:14px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  transform:rotate(-3deg);
+  animation:popIn .8s cubic-bezier(.2,1.6,.3,1) .3s both;
+}
+.ch-no{
+  font-family:"Luckiest Guy",cursive;font-size:13px;letter-spacing:2px;color:var(--cherry);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.ch-ttl{
+  margin-top:2px;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:26px;letter-spacing:2px;color:var(--ink);line-height:1.1;
+}
+.ch-year{
+  margin-top:2px;font-weight:700;font-size:11px;letter-spacing:3px;color:var(--violet);
+}
+
+.act-narration{
+  position:absolute;top:38%;left:20px;right:20px;z-index:4;
+  padding:18px 20px;border-radius:18px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow-lg);
+  font-weight:600;font-size:15px;line-height:1.8;color:var(--ink);letter-spacing:.5px;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .6s both;
+  transform:rotate(-1deg);
+}
+.act-narration p{margin-bottom:4px}
+.act-narration p:last-child{margin-bottom:0}
+.act-narration em{
+  background:var(--butter);
+  padding:0 6px;border-radius:4px;
+  color:var(--ink);font-weight:700;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+
+/* 保险柜按钮 */
+.safe-prompt{
+  position:absolute;bottom:12%;left:50%;transform:translateX(-50%);
+  width:110px;height:110px;cursor:pointer;z-index:4;
+  animation:popIn .8s cubic-bezier(.2,1.6,.3,1) 1.1s both;
+}
+.sp-ring{
+  position:absolute;inset:6px;border-radius:50%;
+  border:3px dashed var(--butter);
+  animation:spin 12s linear infinite;
+}
+.sp-core{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:76px;height:76px;border-radius:50%;
+  background:var(--cherry);
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;
+  animation:bouncePulse 1.5s ease-in-out infinite;
+}
+.sp-label{
+  position:absolute;bottom:-30px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  white-space:nowrap;
+  padding:4px 12px;border-radius:20px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:12px;color:var(--ink);letter-spacing:2px;
+}
+
+/* 烧焦便签 - 贴纸化 */
+.note-paper{
+  position:absolute;top:50%;left:50%;
+  width:84%;max-width:340px;padding:22px 22px 32px;
+  background:var(--paper);
+  color:var(--ink);
+  border:var(--stroke-thick);border-radius:12px;
+  box-shadow:var(--shadow-lg);
+  transform:translate(-50%,-50%) rotate(-3deg);
+  z-index:15;
+  animation:notePop .6s cubic-bezier(.2,1.6,.3,1);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+}
+.note-paper::before{
+  /* 胶带 */
+  content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(3deg);
+  width:70px;height:22px;
+  background:rgba(255,212,77,.7);
+  border:2px solid rgba(0,0,0,.2);
+}
+.note-burn{
+  position:absolute;inset:-4px;pointer-events:none;
+  background:
+    radial-gradient(circle at 6% 6%,var(--ink) 0 6%,transparent 14%),
+    radial-gradient(circle at 94% 94%,var(--ink) 0 8%,transparent 16%);
+  filter:blur(1px);opacity:.8;
+  border-radius:12px;
+}
+.note-ttl{
+  font-family:"Luckiest Guy",cursive;
+  font-size:14px;letter-spacing:3px;color:var(--cherry);text-align:center;
+  margin-bottom:10px;
+  -webkit-text-stroke:.5px var(--ink);
+}
+.note-body{
+  font-size:15px;line-height:2;letter-spacing:1px;font-weight:500;
+}
+.note-body em{
+  display:inline-block;
+  background:var(--pink);padding:0 6px;border-radius:4px;
+  color:var(--ink);font-weight:700;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+.note-body strong{
+  display:inline-block;
+  background:var(--butter);padding:0 8px;border-radius:4px;
+  color:var(--ink);font-weight:900;font-size:17px;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.note-hand{
+  position:absolute;right:14px;bottom:8px;font-size:24px;
+  transform:rotate(12deg);
+}
+
+/* ========================================================
+   五扇光之门
+======================================================== */
+.gate-portal{
+  position:absolute;inset:0;z-index:20;
+  background:
+    repeating-linear-gradient(45deg,var(--plum) 0 16px,#3a1f4e 16px 32px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 16px;
+  animation:popIn .6s ease;
+}
+.portal-glow{display:none}
+.portal-head{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;
+  padding:8px 18px;border-radius:30px;
+  background:var(--butter);
+  border:var(--stroke);box-shadow:var(--shadow);
+  transform:rotate(-2deg);
+}
+.portal-line{display:none}
+.portal-ttl{
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:18px;letter-spacing:2px;color:var(--ink);
+}
+
+.gates{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+  width:100%;max-width:340px;
+}
+.gates .gate:nth-child(5){grid-column:1 / -1}
+
+.gate{
+  position:relative;height:128px;border-radius:16px;overflow:hidden;
+  background:var(--cream);
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow-lg);
+  cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.gate:nth-child(1){transform:rotate(-2deg)}
+.gate:nth-child(2){transform:rotate(2deg)}
+.gate:nth-child(3){transform:rotate(-1deg)}
+.gate:nth-child(4){transform:rotate(1deg)}
+.gate:nth-child(5){transform:rotate(-1.5deg)}
+.gate:active{transform:translate(3px,3px) rotate(0);box-shadow:2px 2px 0 var(--ink)}
+.gate-thumb{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  transform:scale(1.04);transition:transform .4s;
+}
+.gate:hover .gate-thumb{transform:scale(1.1)}
+.gate-over{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.1) 0%,rgba(0,0,0,.7) 100%);
+}
+.gate-info{
+  position:absolute;inset:auto 10px 8px 10px;color:var(--cream);
+}
+.gate-year{
+  font-family:"Luckiest Guy",cursive;font-size:28px;letter-spacing:2px;line-height:1;
+  color:var(--butter);
+  -webkit-text-stroke:2px var(--ink);
+  text-shadow:2px 2px 0 var(--ink);
+}
+.gate-name{
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:14px;font-weight:700;letter-spacing:1px;margin-top:2px;
+  color:#fff;text-shadow:2px 2px 0 var(--ink);
+}
+.gate-tag{
+  font-size:10px;color:var(--butter);letter-spacing:2px;margin-top:2px;
+  text-shadow:1.5px 1.5px 0 var(--ink);font-weight:700;
+}
+.gate-check{
+  position:absolute;top:6px;right:6px;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--lime);
+  color:var(--ink);font-weight:900;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  border:2.5px solid var(--ink);
+  box-shadow:1.5px 1.5px 0 var(--ink);
+  opacity:0;transform:scale(.3) rotate(-20deg);
+  transition:all .5s cubic-bezier(.2,1.6,.3,1);
+}
+.gate.done .gate-check{opacity:1;transform:scale(1) rotate(10deg)}
+
+.portal-tip{
+  margin-top:22px;
+  padding:6px 16px;border-radius:20px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:12px;letter-spacing:2px;color:var(--ink);
+  transform:rotate(1deg);
+}
+.portal-tip b{
+  display:inline-block;
+  background:var(--cherry);padding:0 6px;border-radius:4px;
+  color:var(--cream);font-weight:900;font-size:16px;margin:0 3px;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+
+/* ========================================================
+   通用：章节头（2-6 幕）
+======================================================== */
+.page-header{
+  position:absolute;top:56px;left:16px;right:16px;z-index:4;text-align:center;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .3s both;
+}
+.ph-no{
+  display:inline-block;padding:4px 14px;border-radius:18px;
+  background:var(--butter);border:var(--stroke);box-shadow:var(--shadow);
+  font-family:"Luckiest Guy",cursive;font-size:12px;letter-spacing:2px;color:var(--ink);
+  transform:rotate(-2deg);
+}
+.ph-ttl{
+  margin:10px 0 6px;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:38px;letter-spacing:2px;color:var(--cream);line-height:1.15;
+  text-shadow:
+    -2px -2px 0 var(--ink),  2px -2px 0 var(--ink),
+    -2px  2px 0 var(--ink),  2px  2px 0 var(--ink),
+    -2px  0   0 var(--ink),  2px  0   0 var(--ink),
+     0  -2px 0 var(--ink),   0   2px 0 var(--ink),
+     4px 6px 0 var(--ink);
+  transform:rotate(-2deg);
+}
+.ph-sub{
+  display:inline-block;
+  padding:6px 14px;border-radius:20px;
+  background:var(--pink);
+  border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:600;font-size:12px;letter-spacing:1px;color:var(--ink);
+  transform:rotate(1deg);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+}
+
+/* ========================================================
+   通用：卡通 Puzzle Card
+======================================================== */
+.puzzle-card{
+  position:absolute;bottom:16px;left:14px;right:14px;z-index:4;
+  padding:20px 18px 16px;border-radius:var(--radius);
+  background:var(--cream);
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow-lg);
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .6s both;
+}
+.puzzle-card.dark{
+  background:var(--cream);
+  border-color:var(--ink);
+}
+.puzzle-card.terminal{
+  background:#040a06;
+  border-color:#39ff88;
+  color:#39ff88;
+  box-shadow:0 0 0 2px #1a0f14, 6px 6px 0 #1a0f14, 0 0 24px rgba(57,255,136,.35);
+  overflow:hidden;
+}
+
+/* 第五幕特殊布局：让终端不被 HUD 和章节头遮挡 */
+.scene[data-scene="act5"] .page-header{
+  top:54px;
+}
+.scene[data-scene="act5"] .page-header .ph-ttl{
+  font-size:26px;margin:4px 0 4px;
+  text-shadow:
+    -1.5px -1.5px 0 var(--ink),  1.5px -1.5px 0 var(--ink),
+    -1.5px  1.5px 0 var(--ink),  1.5px  1.5px 0 var(--ink),
+    -1.5px  0   0 var(--ink),    1.5px  0    0 var(--ink),
+     0   -1.5px 0 var(--ink),     0    1.5px 0 var(--ink),
+     3px 5px 0 var(--ink);
+}
+.scene[data-scene="act5"] .page-header .ph-no,
+.scene[data-scene="act5"] .page-header .ph-sub{
+  font-size:11px;padding:3px 10px;
+}
+.scene[data-scene="act5"] .puzzle-card.terminal{
+  top:170px !important;bottom:14px !important;left:14px;right:14px;
+  display:flex;flex-direction:column;
+  padding-top:14px;
+}
+.scene[data-scene="act5"] .puzzle-card.terminal .term-body{
+  flex:1 1 auto;overflow-y:auto;min-height:0;
+  -webkit-overflow-scrolling:touch;
+}
+.scene[data-scene="act5"] .puzzle-card.terminal .pc-actions{
+  flex-shrink:0;margin-top:10px;
+}
+/* 第五幕场景隐藏 Buddy 角色，避免气泡遮挡密集交互 */
+.scene.active[data-scene="act5"] ~ .char-buddy{display:none}
+/* CRT 横向扫描栅格 */
+.puzzle-card.terminal::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(57,255,136,.05) 0px,
+    rgba(57,255,136,.05) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode:screen;
+}
+/* 竖直扫描线（沿上下滚动） */
+.puzzle-card.terminal::after{
+  content:"";position:absolute;left:0;right:0;height:100px;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,
+    transparent 0%,
+    rgba(57,255,136,.18) 50%,
+    transparent 100%);
+  animation:crtScan 3.6s linear infinite;
+}
+@keyframes crtScan{
+  0%{top:-100px}
+  100%{top:100%}
+}
+.puzzle-card.terminal > *{position:relative;z-index:3}
+.pc-label{
+  display:inline-block;padding:5px 12px;border-radius:18px;
+  background:var(--cherry);color:var(--cream);
+  border:2.5px solid var(--ink);
+  font-family:"Luckiest Guy",cursive;font-size:12px;letter-spacing:2px;
+  margin-bottom:14px;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+  transform:rotate(-2deg);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.pc-hint{
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:14px;line-height:1.8;color:var(--ink);letter-spacing:.5px;
+  margin-bottom:14px;
+  font-weight:400;
+}
+.pc-hint.tall{font-size:15px;text-align:center;line-height:2}
+.pc-hint b{
+  display:inline-block;
+  background:var(--butter);padding:0 6px;border-radius:4px;
+  font-weight:900;color:var(--ink);
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+.pc-hint em{
+  display:inline-block;
+  background:var(--pink);padding:0 6px;border-radius:4px;
+  font-weight:700;color:var(--ink);
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+.pc-small{font-size:11px;color:var(--violet);letter-spacing:2px;text-align:center;margin-top:6px;font-weight:700}
+.pc-actions{
+  margin-top:14px;display:flex;gap:10px;justify-content:space-between;align-items:center;
+}
+.pc-actions.center{justify-content:center}
+
+/* 滚轮数字 */
+.dials-row{
+  display:flex;gap:10px;justify-content:center;margin:6px 0 10px;
+}
+.dial{
+  width:50px;height:64px;border-radius:12px;
+  background:var(--sky);
+  border:var(--stroke);
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Luckiest Guy",cursive;font-size:32px;color:var(--cream);
+  cursor:pointer;user-select:none;
+  transition:transform .1s,box-shadow .1s;
+  -webkit-text-stroke:2px var(--ink);
+  text-shadow:3px 3px 0 var(--ink);
+}
+.dial:nth-child(even){background:var(--pink)}
+.dial:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* 值日表 */
+.duty-board{
+  padding:14px 16px;border-radius:10px;
+  background:#2d5a3a;
+  border:var(--stroke-thick);
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  color:var(--cream);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+}
+.duty-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:15px;
+  border-bottom:1.5px dashed rgba(255,255,255,.3);
+}
+.duty-row:last-child{border-bottom:none}
+.duty-row.hl{color:var(--butter)}
+.d-day{letter-spacing:2px;opacity:.85}
+.d-name{font-weight:600}
+.d-name.blank{
+  color:var(--butter);border-bottom:2.5px dashed var(--butter);
+  padding:0 8px;min-width:80px;text-align:center;
+}
+
+/* 输入框 */
+.input-underline{
+  width:100%;padding:12px 4px;
+  background:#fff;border:var(--stroke);border-radius:12px;
+  color:var(--ink);
+  font-size:20px;text-align:center;letter-spacing:6px;
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;font-weight:600;
+  box-shadow:var(--shadow);
+  transition:transform .15s;
+}
+.input-underline:focus{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+
+/* 按钮 */
+.btn-primary{
+  padding:12px 22px;border-radius:30px;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:15px;letter-spacing:2px;
+  background:var(--cherry);color:var(--cream);
+  border:var(--stroke);
+  box-shadow:var(--shadow);
+  -webkit-text-stroke:.5px var(--ink);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn-primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary.big{padding:14px 28px;font-size:17px}
+
+.btn-ghost{
+  padding:10px 18px;border-radius:30px;
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:2px;
+  background:var(--cream);color:var(--ink);
+  border:var(--stroke);
+  box-shadow:var(--shadow);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn-ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ---- Toast ---- */
+.toast{
+  position:absolute;bottom:26%;left:50%;transform:translateX(-50%) rotate(-2deg);
+  padding:12px 20px;max-width:80%;text-align:center;
+  background:var(--butter);
+  border:var(--stroke);border-radius:24px;
+  box-shadow:var(--shadow);
+  color:var(--ink);font-weight:700;font-size:14px;letter-spacing:1px;
+  z-index:200;
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  animation:toastBounce .5s cubic-bezier(.2,1.6,.3,1);
+}
+
+/* ---- 转场 ---- */
+.transition{
+  position:absolute;inset:0;z-index:500;
+  background:
+    repeating-linear-gradient(45deg,var(--cherry) 0 30px,var(--orange) 30px 60px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  animation:popIn .4s ease;
+}
+.trans-lines{display:none}
+.trans-ring{
+  width:80px;height:80px;border-radius:50%;
+  border:5px solid var(--ink);
+  border-right-color:var(--butter);
+  background:var(--cream);
+  animation:spin 1s linear infinite;
+  box-shadow:var(--shadow-lg);
+}
+.trans-text{
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;font-size:20px;letter-spacing:4px;color:var(--cream);
+  text-shadow:
+    -2px -2px 0 var(--ink),  2px -2px 0 var(--ink),
+    -2px  2px 0 var(--ink),  2px  2px 0 var(--ink),
+    -2px  0   0 var(--ink),  2px  0   0 var(--ink),
+     0  -2px 0 var(--ink),   0   2px 0 var(--ink),
+     3px 4px 0 var(--ink);
+  transform:rotate(-2deg);
+}
+
+/* ---- 动画关键帧 ---- */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{
+  0%{opacity:0;transform:scale(.5) rotate(-5deg)}
+  60%{opacity:1;transform:scale(1.05) rotate(2deg)}
+  100%{opacity:1;transform:scale(1) rotate(-2deg)}
+}
+@keyframes bouncePulse{
+  0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%{transform:translate(-50%,-50%) scale(1.08)}
+}
+@keyframes ctaWiggle{
+  0%,100%{transform:translateX(-50%) rotate(-2deg)}
+  25%{transform:translateX(-50%) rotate(0deg) scale(1.03)}
+  50%{transform:translateX(-50%) rotate(-3deg)}
+  75%{transform:translateX(-50%) rotate(1deg) scale(1.03)}
+}
+@keyframes breath{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes notePop{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.5)}
+  60%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1.05)}
+  100%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+}
+@keyframes toastBounce{
+  0%{opacity:0;transform:translate(-50%,20px) rotate(-8deg) scale(.7)}
+  60%{opacity:1;transform:translate(-50%,-3px) rotate(0deg) scale(1.05)}
+  100%{opacity:1;transform:translate(-50%,0) rotate(-2deg) scale(1)}
+}
+@keyframes sparkle{
+  0%,100%{transform:scale(1) rotate(0);opacity:1}
+  50%{transform:scale(1.3) rotate(180deg);opacity:.6}
+}
+@keyframes floatBubble{
+  0%{transform:translateY(100vh) translateX(0) rotate(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(-10vh) translateX(40px) rotate(360deg);opacity:0}
+}
+
+/* ========================================================
+   以下由 style2 的内容追加：第 4~6 幕 / 终章 / 弹窗
+======================================================== */
+
+/* 第四幕：岔路 */
+.roads{display:flex;gap:10px;margin:10px 0 8px}
+.road{
+  flex:1;padding:14px 4px;border-radius:14px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:transform .12s,box-shadow .12s;
+}
+.road:nth-child(1){background:var(--pink);transform:rotate(-2deg)}
+.road:nth-child(2){background:var(--lime);transform:rotate(1deg)}
+.road:nth-child(3){background:var(--sky);transform:rotate(-1deg)}
+.road:active{transform:translate(2px,2px) rotate(0);box-shadow:1px 1px 0 var(--ink)}
+.road.right{
+  background:var(--butter);
+  border-width:4px;
+  box-shadow:4px 4px 0 var(--ink);
+}
+.road.right::after{
+  content:"⭐";position:absolute;top:2px;right:4px;font-size:14px;
+}
+.road-icon{font-size:30px;line-height:1;filter:drop-shadow(2px 2px 0 var(--ink))}
+.road-name{font-family:"ZCOOL KuaiLe",sans-serif;font-size:13px;font-weight:700;letter-spacing:1px}
+.road-tip{font-size:10px;color:var(--ink);opacity:.75;letter-spacing:1px;font-weight:600}
+
+/* 废弃工厂 (dark overlay) */
+.ruin{
+  position:absolute;inset:0;z-index:15;
+  background:
+    repeating-linear-gradient(45deg,#2a1020 0 16px,#3a1a2a 16px 32px);
+  animation:popIn .5s ease;overflow:hidden;
+}
+.ruin-bg{display:none}
+.ruin-lamp{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:140px;height:18px;background:var(--ink);border-radius:0 0 12px 12px;
+  border:var(--stroke);border-top:none;
+}
+.ruin-lamp::after{
+  content:"";position:absolute;left:20%;right:20%;top:100%;height:50vh;
+  background:linear-gradient(180deg,rgba(255,212,77,.35),transparent);
+  animation:flicker 3s ease-in-out infinite;
+}
+.ink-slot{
+  display:inline-block;min-width:70px;padding:3px 12px;margin:0 4px;
+  background:var(--ink);color:var(--ink);
+  border-radius:6px;letter-spacing:4px;font-weight:900;
+  transition:all .5s;
+}
+.ink-slot.reveal{
+  background:var(--cherry);color:var(--cream);
+  box-shadow:2px 2px 0 var(--ink);
+  animation:inkReveal .6s ease;
+}
+.heart-meter{display:flex;align-items:center;gap:10px;margin:12px 0}
+.hm-label{
+  font-family:"Luckiest Guy",cursive;font-size:13px;letter-spacing:2px;color:var(--cherry);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.hm-bar{
+  flex:1;height:14px;background:#fff;border:var(--stroke);border-radius:10px;overflow:hidden;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.08);
+}
+.hm-fill{
+  height:100%;width:0;
+  background:repeating-linear-gradient(45deg,var(--cherry) 0 8px,var(--pink) 8px 16px);
+  transition:width .4s cubic-bezier(.2,1.6,.3,1);
+}
+
+/* 第五幕：黑客终端风 */
+.terminal{position:relative}
+.terminal .term-head{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;margin:-20px -18px 12px;
+  background:#020604;border-bottom:2px solid #39ff88;
+  border-top-left-radius:14px;border-top-right-radius:14px;
+  box-shadow:0 0 12px rgba(57,255,136,.3) inset;
+}
+.td{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.td-r{background:#ff5f56}.td-y{background:#ffbd2e}.td-g{background:#27c93f}
+.term-title{margin-left:8px;font-family:"Fredoka",monospace;font-size:11px;color:#39ff88;letter-spacing:1px;font-weight:700;text-shadow:0 0 6px rgba(57,255,136,.7)}
+.term-body{font-family:"Fredoka",monospace;color:#39ff88;font-size:13px;line-height:1.9;padding:4px 0;font-weight:600;text-shadow:0 0 4px rgba(57,255,136,.5)}
+.t-line{margin:0;letter-spacing:0}
+.t-line .prompt{color:#ffd44d;margin-right:6px;text-shadow:0 0 6px rgba(255,212,77,.8)}
+.t-line.comment{color:#6a9a88;font-style:italic;text-shadow:none}
+.t-line.blink::after{
+  content:"";display:inline-block;width:8px;height:14px;background:#39ff88;
+  margin-left:2px;vertical-align:middle;animation:blink 1s steps(2) infinite;
+  box-shadow:0 0 8px #39ff88;
+}
+.input-inline{
+  width:70px;padding:3px 8px;margin:0 4px;
+  background:#020604;border:2px solid #39ff88;border-radius:6px;
+  color:#39ff88;font-family:inherit;font-size:13px;text-align:center;font-weight:700;
+  text-shadow:0 0 4px rgba(57,255,136,.6);
+  box-shadow:0 0 8px rgba(57,255,136,.25) inset;
+}
+.input-inline.wider{width:96px}
+
+/* ---- 打字机实时日志 ---- */
+.term-log{
+  margin:8px -2px 6px;padding:8px 10px;
+  background:#020604;border:1.5px solid rgba(57,255,136,.4);border-radius:6px;
+  min-height:52px;max-height:96px;overflow:hidden;
+  font-family:"Fredoka","Consolas",monospace;font-size:11px;color:#39ff88;
+  text-shadow:0 0 4px rgba(57,255,136,.6);letter-spacing:.3px;line-height:1.65;
+}
+.term-log .tl-row{margin:0;white-space:pre-wrap;word-break:break-all}
+.term-log .tl-row .tl-ts{color:#6a9a88;margin-right:6px}
+.term-log .tl-row .tl-ok{color:#ffd44d;text-shadow:0 0 6px rgba(255,212,77,.8)}
+.term-log .tl-row .tl-err{color:#ff5f56;text-shadow:0 0 6px rgba(255,95,86,.8)}
+.term-log .tl-caret::after{
+  content:"▌";margin-left:1px;color:#39ff88;animation:blink .8s steps(2) infinite;
+}
+
+/* ---- 进度条 ---- */
+.term-progress{
+  margin:6px 0 4px;
+  display:flex;align-items:center;gap:8px;
+  font-family:"Fredoka",monospace;font-size:11px;color:#39ff88;
+}
+.term-progress .tp-label{white-space:nowrap;text-shadow:0 0 4px rgba(57,255,136,.6)}
+.term-progress .tp-bar{
+  flex:1;height:10px;background:#020604;
+  border:1.5px solid rgba(57,255,136,.5);border-radius:6px;overflow:hidden;position:relative;
+  box-shadow:0 0 8px rgba(57,255,136,.2) inset;
+}
+.term-progress .tp-fill{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,#39ff88,#6fd9a8,#39ff88);
+  background-size:200% 100%;
+  box-shadow:0 0 10px #39ff88;
+  transition:width .25s linear;
+  animation:tpShimmer 1.2s linear infinite;
+}
+@keyframes tpShimmer{
+  0%{background-position:0% 0}
+  100%{background-position:200% 0}
+}
+.term-progress .tp-pct{min-width:34px;text-align:right;font-weight:700;text-shadow:0 0 6px rgba(57,255,136,.8)}
+.term-progress.done .tp-fill{background:linear-gradient(90deg,#ffd44d,#39ff88)}
+.term-progress.done .tp-pct{color:#ffd44d;text-shadow:0 0 8px rgba(255,212,77,.8)}
+
+/* ---- 粒子爆炸 ---- */
+.fx-burst{
+  position:absolute;pointer-events:none;z-index:40;
+  width:0;height:0;
+}
+.fx-burst i{
+  position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  animation:burstFly .75s cubic-bezier(.15,.7,.3,1) forwards;
+  box-shadow:0 0 10px currentColor;
+}
+@keyframes burstFly{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)}
+}
+
+/* 第六幕：口味卡 */
+.flavor-grid{
+  position:absolute;top:44%;left:14px;right:14px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  z-index:4;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .6s both;
+}
+.flavor{
+  position:relative;padding:14px 6px 12px;border-radius:16px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:transform .12s,box-shadow .12s;
+}
+.flavor:nth-child(1){transform:rotate(-2deg)}
+.flavor:nth-child(2){transform:rotate(1.5deg)}
+.flavor:nth-child(3){transform:rotate(-1deg)}
+.flavor:nth-child(4){transform:rotate(1deg)}
+.flavor:nth-child(5){transform:rotate(-1.5deg)}
+.flavor:active{transform:translate(2px,2px) rotate(0);box-shadow:1px 1px 0 var(--ink)}
+.fv-ring{
+  width:54px;height:54px;border-radius:50%;
+  background:var(--c);
+  border:var(--stroke);box-shadow:2px 2px 0 var(--ink);
+  position:relative;
+}
+.fv-emoji{
+  position:absolute;top:22px;font-size:24px;z-index:2;
+  filter:drop-shadow(2px 2px 0 var(--ink));
+  animation:wiggle 2.5s ease-in-out infinite;
+}
+.flavor:nth-child(2) .fv-emoji{animation-delay:.3s}
+.flavor:nth-child(3) .fv-emoji{animation-delay:.6s}
+.flavor:nth-child(4) .fv-emoji{animation-delay:.2s}
+.flavor:nth-child(5) .fv-emoji{animation-delay:.4s}
+.fv-name{
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:14px;font-weight:700;
+  color:var(--ink);letter-spacing:1px;margin-top:32px;
+}
+.fv-tag{
+  font-size:10px;letter-spacing:1px;color:var(--ink);opacity:.75;font-weight:600;
+}
+
+.act6-cta{
+  position:absolute;bottom:18px;left:14px;right:14px;z-index:4;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.cta-tip{
+  display:inline-block;
+  padding:6px 16px;border-radius:20px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:12px;letter-spacing:2px;color:var(--ink);
+  transform:rotate(-1deg);
+  font-family:"ZCOOL KuaiLe",sans-serif;
+  animation:breath 2.4s ease-in-out infinite;
+}
+
+/* ========================================================
+   终章
+======================================================== */
+.final-bg{background-size:cover;background-position:center}
+.final-inner{
+  position:absolute;inset:0;z-index:4;
+  display:flex;flex-direction:column;align-items:center;
+  padding:60px 16px 14px;overflow-y:auto;
+}
+.final-label{
+  display:inline-block;
+  padding:6px 16px;border-radius:20px;
+  background:var(--butter);border:var(--stroke);box-shadow:var(--shadow);
+  font-family:"Luckiest Guy",cursive;font-size:14px;letter-spacing:3px;
+  color:var(--cherry);-webkit-text-stroke:.5px var(--ink);
+  transform:rotate(-2deg);
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .2s both;
+}
+.final-bottle{
+  width:200px;height:auto;margin-top:12px;
+  filter:drop-shadow(6px 6px 0 var(--ink));
+  animation:bottleIn 1.4s cubic-bezier(.2,1.6,.3,1) both,bottleFloat 3.5s ease-in-out 1.4s infinite;
+}
+.final-crown{
+  margin-top:-8px;
+  padding:10px 24px;border-radius:30px;
+  background:var(--cherry);color:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  text-align:center;transform:rotate(2deg);
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) .9s both;
+}
+.final-crown span{
+  display:block;font-family:"Luckiest Guy",cursive;font-size:26px;letter-spacing:2px;line-height:1;
+  -webkit-text-stroke:1px var(--ink);
+}
+.final-crown small{font-size:10px;letter-spacing:3px;font-weight:700}
+
+.persona-card{
+  margin-top:14px;padding:12px 18px;border-radius:14px;
+  background:var(--cream);
+  border:var(--stroke);box-shadow:var(--shadow);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:13px;line-height:1.8;color:var(--ink);text-align:center;letter-spacing:.5px;
+  max-width:300px;transform:rotate(-1deg);
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) 1.2s both;
+}
+.persona-card b{
+  display:inline-block;background:var(--butter);padding:0 8px;border-radius:4px;
+  color:var(--ink);font-weight:900;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+
+.final-slogan{
+  margin-top:18px;text-align:center;
+  animation:popIn 1.2s cubic-bezier(.2,1.6,.3,1) 1.4s both;
+}
+.final-slogan .fs-l1,.final-slogan .fs-l2{
+  display:block;
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:34px;letter-spacing:3px;line-height:1.4;
+  text-shadow:
+    -2px -2px 0 var(--ink),  2px -2px 0 var(--ink),
+    -2px  2px 0 var(--ink),  2px  2px 0 var(--ink),
+    -2px  0   0 var(--ink),  2px  0   0 var(--ink),
+     0  -2px 0 var(--ink),   0   2px 0 var(--ink),
+     4px 6px 0 var(--ink);
+  color:var(--cream);
+}
+.final-slogan .fs-l1{transform:rotate(-2deg);color:var(--butter)}
+.final-slogan .fs-l2{transform:rotate(1deg);color:var(--pink)}
+
+.final-sub{
+  margin-top:14px;display:inline-block;
+  padding:5px 14px;border-radius:18px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:11px;letter-spacing:2px;color:var(--ink);
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) 1.8s both;
+}
+
+.final-btns{
+  margin-top:18px;display:flex;flex-direction:column;gap:10px;
+  animation:popIn 1s cubic-bezier(.2,1.6,.3,1) 2.1s both;
+}
+
+/* ========================================================
+   碎片弹窗 - 卡通版
+======================================================== */
+.frag-modal{
+  position:absolute;inset:0;z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  animation:popIn .5s ease;
+}
+.fm-backdrop{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(45deg,rgba(0,0,0,.75) 0 20px,rgba(0,0,0,.8) 20px 40px);
+}
+.fm-rays{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    conic-gradient(from 0deg at 50% 50%,
+      rgba(255,212,77,.25) 0deg,transparent 30deg,
+      rgba(255,138,184,.25) 60deg,transparent 90deg,
+      rgba(122,198,255,.25) 120deg,transparent 150deg,
+      rgba(155,93,229,.25) 180deg,transparent 210deg,
+      rgba(166,227,74,.25) 240deg,transparent 270deg,
+      rgba(255,212,77,.25) 300deg,transparent 330deg);
+  animation:spin 18s linear infinite;
+  opacity:.9;
+}
+.fm-inner{
+  position:relative;z-index:2;
+  width:82%;max-width:320px;padding:28px 22px 22px;
+  background:var(--cream);
+  border:var(--stroke-thick);border-radius:22px;
+  text-align:center;
+  box-shadow:var(--shadow-lg);
+  transform:rotate(-2deg);
+  animation:modalPopCartoon .6s cubic-bezier(.2,1.6,.3,1);
+}
+.fm-label{
+  display:inline-block;
+  padding:4px 12px;border-radius:20px;
+  background:var(--cherry);color:var(--cream);
+  border:2.5px solid var(--ink);
+  font-family:"Luckiest Guy",cursive;font-size:11px;letter-spacing:2px;
+  margin-bottom:10px;box-shadow:1.5px 1.5px 0 var(--ink);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.fm-crystal{
+  width:150px;height:150px;margin:0 auto 10px;
+  object-fit:contain;
+  filter:drop-shadow(4px 4px 0 var(--ink));
+  animation:crystalWobble 3s ease-in-out infinite;
+}
+.fm-title{
+  font-family:"Luckiest Guy","ZCOOL KuaiLe",cursive;
+  font-size:22px;letter-spacing:2px;color:var(--ink);margin-bottom:6px;
+}
+.fm-title span{
+  display:inline-block;
+  background:var(--butter);padding:0 8px;border-radius:6px;
+  color:var(--cherry);font-size:26px;
+  box-shadow:2px 2px 0 var(--ink);
+  -webkit-text-stroke:.5px var(--ink);
+}
+.fm-sub{
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:13px;line-height:1.6;color:var(--ink);letter-spacing:.5px;
+  margin-bottom:10px;font-weight:500;
+}
+.fm-count{font-weight:700;font-size:12px;color:var(--violet);letter-spacing:2px;margin-bottom:16px}
+.fm-count b{
+  display:inline-block;background:var(--pink);padding:0 6px;border-radius:4px;
+  color:var(--ink);font-weight:900;font-size:16px;margin:0 3px;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+
+/* ---- 海报 Modal ---- */
+#posterModal{
+  position:fixed;inset:0;z-index:600;
+  background:
+    repeating-linear-gradient(45deg,var(--butter) 0 30px,var(--orange) 30px 60px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:20px;animation:popIn .4s ease;
+}
+#posterModal img{
+  max-width:80%;max-height:66%;border-radius:12px;
+  border:var(--stroke-thick);box-shadow:var(--shadow-lg);
+}
+.poster-tip{
+  padding:6px 14px;border-radius:18px;
+  background:var(--cream);border:var(--stroke);box-shadow:var(--shadow);
+  font-weight:700;font-size:12px;letter-spacing:2px;color:var(--ink);
+}
+.poster-actions{display:flex;gap:10px}
+
+/* ---- 响应式 ---- */
+@media (max-width:360px){
+  .cover-title .t-main{font-size:58px}
+  .ch-ttl{font-size:22px}
+  .ph-ttl{font-size:32px}
+  .final-slogan .fs-l1,.final-slogan .fs-l2{font-size:28px}
+  .final-bottle{width:160px}
+  .dial{width:42px;height:56px;font-size:26px}
+}
+@media (max-height:700px){
+  .act-narration{top:32%;padding:14px 16px;font-size:13px;line-height:1.7}
+  .puzzle-card{bottom:10px;padding:16px 16px 12px}
+  .flavor-grid{top:40%}
+  /* 封面适配：紧凑布局 */
+  .cover-inner{bottom:38%;padding:14px 24px 0}
+  .cover-brand{margin-bottom:10px;font-size:12px;padding:4px 12px}
+  .cover-title .t-sub{font-size:11px;margin-bottom:10px;padding:3px 10px}
+  .cover-title .t-main{font-size:52px;letter-spacing:2px}
+  .cover-title .t-en{font-size:14px;margin-top:12px;padding:3px 10px}
+  .cover-meta{margin-top:14px;gap:6px}
+  .meta-item{font-size:11px;padding:4px 10px}
+  .audio-hint{bottom:30%;font-size:11px;padding:6px 12px}
+  .cover-cta{bottom:16%;padding:14px 48px;font-size:20px;min-width:180px}
+  .cover-hint{bottom:9%;font-size:11px}
+}
+
+/* ---- 其他动画 ---- */
+@keyframes blink{50%{opacity:0}}
+@keyframes flicker{
+  0%,100%{opacity:1}
+  95%{opacity:.4}96%{opacity:1}97%{opacity:.3}98%{opacity:1}
+}
+@keyframes inkReveal{
+  0%{transform:scale(.7) rotate(-10deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@keyframes wiggle{
+  0%,100%{transform:rotate(0deg) translateY(0)}
+  25%{transform:rotate(-6deg) translateY(-4px)}
+  75%{transform:rotate(6deg) translateY(-4px)}
+}
+@keyframes bottleIn{
+  0%{opacity:0;transform:scale(.3) rotate(-20deg)}
+  60%{opacity:1;transform:scale(1.1) rotate(5deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes bottleFloat{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-14px) rotate(3deg)}
+}
+@keyframes crystalWobble{
+  0%,100%{transform:translateY(0) rotate(-5deg)}
+  50%{transform:translateY(-10px) rotate(5deg)}
+}
+@keyframes modalPopCartoon{
+  0%{opacity:0;transform:scale(.4) rotate(-12deg)}
+  60%{opacity:1;transform:scale(1.08) rotate(3deg)}
+  100%{opacity:1;transform:scale(1) rotate(-2deg)}
+}

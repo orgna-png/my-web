@@ -1,0 +1,177 @@
+/* ============================================================
+   AD 侦探小哇 · 互动角色组件
+   ============================================================ */
+
+.char-buddy{
+  position:absolute;z-index:150;
+  left:8px;top:54px;
+  pointer-events:auto;
+  user-select:none;
+  animation:buddyPop .7s cubic-bezier(.2,1.6,.3,1) .4s both;
+  opacity:.92;
+}
+.char-buddy:hover{opacity:1}
+.char-buddy.hidden{display:none}
+
+/* 终章里角色稍微小一点不挡东西 */
+.scene.final.active ~ .char-buddy,
+.scene.cover.active ~ .char-buddy,
+.scene.active[data-scene="act5"] ~ .char-buddy{display:none !important}
+
+/* 角色头像 */
+.buddy-avatar{
+  width:68px;height:88px;
+  cursor:pointer;
+  position:relative;
+  animation:buddyBreath 2.8s ease-in-out infinite;
+  filter:drop-shadow(2px 3px 0 rgba(0,0,0,.25));
+  transition:transform .15s,opacity .2s;
+}
+.buddy-avatar:active{transform:scale(.95)}
+.buddy-svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* 小红点 */
+.buddy-dot{
+  position:absolute;top:-4px;right:-4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--cherry);
+  border:3px solid var(--cream);
+  box-shadow:1.5px 1.5px 0 var(--ink);
+  animation:dotBounce 1s ease-in-out infinite;
+}
+
+/* 对话气泡 */
+.buddy-bubble{
+  position:absolute;
+  left:64px;top:2px;
+  min-width:140px;max-width:200px;
+  padding:9px 13px;
+  background:var(--cream);
+  border:var(--stroke);border-radius:16px;
+  box-shadow:var(--shadow);
+  transform:rotate(2deg) scale(1);
+  transform-origin:top left;
+  animation:bubbleIn .5s cubic-bezier(.2,1.6,.3,1);
+  opacity:1;transition:opacity .3s,transform .3s;
+}
+.buddy-bubble.hide{
+  opacity:0;transform:rotate(2deg) scale(.3);pointer-events:none;
+}
+.bubble-text{
+  margin:0;
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-size:13px;line-height:1.6;color:var(--ink);
+  font-weight:500;letter-spacing:.5px;
+  word-break:break-word;
+}
+.bubble-tail{
+  position:absolute;left:-12px;top:20px;
+  width:0;height:0;
+  border-right:14px solid var(--cream);
+  border-top:10px solid transparent;
+  border-bottom:10px solid transparent;
+  filter:drop-shadow(-2px 0 0 var(--ink));
+}
+.bubble-tail::before{
+  content:"";position:absolute;left:4px;top:-8px;
+  width:0;height:0;
+  border-right:10px solid var(--ink);
+  border-top:8px solid transparent;
+  border-bottom:8px solid transparent;
+  z-index:-1;
+}
+
+/* ---- 表情状态：通过 data-emo 切换 ---- */
+/* 默认隐藏所有特殊元素 */
+.buddy-bulb,.buddy-excl,.buddy-zzz{opacity:0;transition:opacity .3s}
+
+/* happy（默认）：弯弯眼睛 */
+.char-buddy[data-emo="happy"] .eye-l,
+.char-buddy[data-emo="happy"] .eye-r{r:7}
+
+/* think：灯泡 + 眼睛向上 */
+.char-buddy[data-emo="think"] .buddy-bulb{opacity:1;animation:bulbWiggle 1.2s ease-in-out infinite}
+.char-buddy[data-emo="think"] .eye-l{cy:96}
+.char-buddy[data-emo="think"] .eye-r{cy:96}
+.char-buddy[data-emo="think"] .buddy-mouth{
+  d:path("M 88 118 Q 100 114 112 118");
+}
+
+/* wow：大眼+张嘴 O 形 */
+.char-buddy[data-emo="wow"] .buddy-excl{opacity:1;animation:exclPop .8s ease-in-out infinite}
+.char-buddy[data-emo="wow"] .eye-l,
+.char-buddy[data-emo="wow"] .eye-r{r:9}
+.char-buddy[data-emo="wow"] .buddy-mouth{
+  d:path("M 92 115 Q 100 128 108 115 Q 100 108 92 115 Z");
+  fill:#ff4a6a;
+}
+
+/* cheer：眯眯眼 ^ ^ */
+.char-buddy[data-emo="cheer"] .eye-l{
+  d:path("M 74 100 Q 80 92 86 100");
+  fill:none;stroke:#1a0f14;stroke-width:4;
+}
+.char-buddy[data-emo="cheer"] .buddy-mouth{
+  d:path("M 84 115 Q 100 130 116 115");
+}
+
+/* sad：耷拉眼 + 噘嘴 */
+.char-buddy[data-emo="sad"] .buddy-mouth{
+  d:path("M 88 122 Q 100 114 112 122");
+  fill:transparent;
+}
+.char-buddy[data-emo="sad"] .buddy-cheek.l,
+.char-buddy[data-emo="sad"] .buddy-cheek.r{opacity:.5}
+
+/* sleep：闭眼 zzz */
+.char-buddy[data-emo="sleep"] .buddy-zzz{opacity:1;animation:zzzFloat 2s ease-in-out infinite}
+.char-buddy[data-emo="sleep"] .eye-l,
+.char-buddy[data-emo="sleep"] .eye-r{r:0;transition:r .3s}
+.char-buddy[data-emo="sleep"] .hl-l,
+.char-buddy[data-emo="sleep"] .hl-r{opacity:0}
+.char-buddy[data-emo="sleep"] .buddy-mouth{
+  d:path("M 92 118 Q 100 124 108 118");
+}
+.char-buddy[data-emo="sleep"] .buddy-avatar{animation:buddyBreath 4s ease-in-out infinite}
+
+/* 为使 d 属性的切换可动：用 transition（现代浏览器支持 d 过渡有限，主要靠关键切换） */
+.buddy-mouth,.eye-l,.eye-r{transition:all .3s ease}
+
+/* ---- 动画 ---- */
+@keyframes buddyPop{
+  0%{opacity:0;transform:translateY(40px) scale(.5) rotate(-15deg)}
+  60%{opacity:1;transform:translateY(-6px) scale(1.05) rotate(3deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes buddyBreath{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-6px) rotate(2deg)}
+}
+@keyframes dotBounce{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.3)}
+}
+@keyframes bubbleIn{
+  0%{opacity:0;transform:rotate(-2deg) scale(.3) translateY(10px)}
+  60%{opacity:1;transform:rotate(-2deg) scale(1.08)}
+  100%{opacity:1;transform:rotate(-2deg) scale(1)}
+}
+@keyframes bulbWiggle{
+  0%,100%{transform:rotate(-5deg) translateY(0)}
+  50%{transform:rotate(5deg) translateY(-3px)}
+}
+@keyframes exclPop{
+  0%,100%{transform:scale(1) rotate(-5deg)}
+  50%{transform:scale(1.2) rotate(5deg)}
+}
+@keyframes zzzFloat{
+  0%,100%{transform:translateY(0);opacity:1}
+  50%{transform:translateY(-4px);opacity:.6}
+}
+
+/* 响应式：在小屏稍微缩小 */
+@media (max-width:360px){
+  .buddy-avatar{width:58px;height:76px}
+  .buddy-bubble{left:54px;top:0;min-width:120px;max-width:170px;padding:7px 11px}
+  .bubble-text{font-size:12px}
+}

@@ -1,0 +1,42 @@
+/* ============================================================
+   HUD 静音按钮 + 音频开启提示
+   ============================================================ */
+
+.hud-mute{
+  margin-left:8px;
+  width:40px;height:40px;border-radius:50%;
+  background:var(--cream);
+  border:var(--stroke);
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transform:rotate(2deg);
+  transition:transform .15s,box-shadow .15s;
+  position:relative;
+  font-size:18px;
+}
+.hud-mute:active{transform:translate(2px,2px) rotate(0);box-shadow:1px 1px 0 var(--ink)}
+.hud-mute-on,.hud-mute-off{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .3s,transform .3s;
+}
+.hud-mute-off{opacity:0;transform:scale(.3)}
+.hud-mute.muted .hud-mute-on{opacity:0;transform:scale(.3)}
+.hud-mute.muted .hud-mute-off{opacity:1;transform:scale(1)}
+
+/* 首次进入的"开启声音"提示 */
+.audio-hint{
+  position:absolute;bottom:28%;left:50%;transform:translateX(-50%) rotate(-2deg);
+  z-index:60;
+  padding:8px 16px;border-radius:22px;
+  background:var(--butter);
+  border:var(--stroke);box-shadow:var(--shadow);
+  font-family:"ZCOOL KuaiLe","Fredoka",sans-serif;
+  font-weight:700;font-size:12px;color:var(--ink);letter-spacing:2px;
+  animation:popIn .7s cubic-bezier(.2,1.6,.3,1) 1.4s both,breath 1.8s ease-in-out infinite 2.2s;
+  pointer-events:none;
+}
+.audio-hint::before{
+  content:"🎵";margin-right:4px;
+}
